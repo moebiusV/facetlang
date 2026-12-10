@@ -1,0 +1,17 @@
+# filemap.txt — authoritative UUID:filename mapping (relative to chapters/)
+
+id00001:00-intro.md
+id00100:01-twelve-warts.md
+id00200:02-principles.md
+id00300:03-representation.md
+id00400:04-precedence.md
+id00500:05-syntax-niceties.md
+id00600:06-tunion-overlays.md
+id00700:07-refinements-storage-strings.md
+id00800:08-number-stack.md
+id00900:09-functional.md
+id01000:10-comptime-fexprs.md
+id01100:11-abi-linkage.md
+id01200:12-inline-asm.md
+id01300:13-modules-concurrency-debug.md
+id01400:14-afterword.md

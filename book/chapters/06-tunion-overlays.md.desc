@@ -1,0 +1,4 @@
+Creation-Date: 2026-12-10
+Last-Modified: 2026-12-10
+Output-Formats:
+Tagline: Recovering earliest C zero-copy overlay power without its warts: layout-explicit tunion, shared Plan 9 anonymous headers, linear as views, MMIO as pinned views, quarantined union, and switch vs. match symmetry.

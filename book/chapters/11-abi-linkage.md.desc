@@ -1,0 +1,4 @@
+Creation-Date: 2026-12-10
+Last-Modified: 2026-12-10
+Output-Formats:
+Tagline: Default extern C linkage, .facet.iface/.facet.symtab/.text.facet.* sections, two-hash verification split, opt-in dual-body compilation, c4 explain and abi-diff tooling, and the bridge into inline assembly.

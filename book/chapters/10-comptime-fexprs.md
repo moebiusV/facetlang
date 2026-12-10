@@ -1,0 +1,51 @@
+# {{c:id01000}}
+
+*Wart solved: The scope-blind textual C preprocessor (`cpp`) (Wart #4).*
+
+C's preprocessor survived fifty years not because anyone loved textual macro expansion, but because it did five concrete jobs that C itself could not do: named constants, conditional compilation, forced inlining, header inclusion, and tiny syntactic abbreviations. Kill `#define` without cleanly replacing all five jobs, and programmers will immediately pipe your language through `m4` or `cpp`.
+
+C4 replaces every one of those five jobs with clean, structural, compiler-checked mechanisms (with real modules handled in Chapter 13).
+
+## {{s:id10001}}
+
+Plan 9 C showed thirty years ago that most `#ifdef DEBUG` blocks do not need a preprocessor at all: an ordinary `if` testing a compile-time constant lets the compiler eliminate the dead branch cleanly. C4 elevates that observation into a **Scheme-TCO-grade language guarantee**:
+
+Whenever a named `const` governs an `if`, an `and`/`or` short-circuit, or a `match` in syntactic constant context, dead-code elimination is **guaranteed by the specification, even at `-O0`**. "Eliminated" means:
+- Zero machine code emitted.
+- Zero static data or retained string literals emitted.
+- **Zero undefined linker symbol references** from the dead branch.
+
+Crucially, ordinary statement-level `if (DEBUG)` **still type-checks both branches**, which stops `DEBUG` and feature-flagged code from silently rotting behind `#ifdef` walls. And because embedded module interfaces (Chapter 11) carry and hash constant values, imported constants trigger guaranteed DCE across module boundaries too. `c4 explain` reports every eliminated region.
+
+## {{s:id10002}}
+
+Sometimes a dead branch genuinely references symbols or struct fields that do not exist on the current target OS or CPU, or lives at declaration scope rather than statement scope. For those cases, C4 provides a uniform **structural `compile_` prefix family**:
+- `compile_if` (statement scope)
+- `compile_when` (declaration scope)
+- `compile_match` (compile-time type dispatch, replacing C11 `_Generic`)
+- `compile_for` and `compile_switch`
+
+Every `compile_` construct obeys the **parse-don't-resolve rule**: the unmatched branch is fully parsed (syntax errors are always caught immediately) but skipped during name resolution, emitting an informative note (*"condition not matched, block not checked at line N"*).
+
+In August 2026 (Thread 514), Project Facet also studied modal logic notation from Davies and Pfenning's *A Modal Analysis of Staged Computation*: **`□`** (U+25A1, S4 necessity: "true in all worlds," i.e. closed compile-time evaluation `□(fib 30)`, `□if`, `□when`) paired with its dual **`◇`** (U+25C7, S4 possibility: late-bound fexpr/operative, with `◈` and `⟦ ⟧` reserved if multi-stage nesting is ever added). Whether `□`/`◇` serve as Unicode aliases for `compile_` or replace the prefix outright is tracked in the Afterword's decision queue.
+
+## {{s:id10003}}
+
+In C, `inline` is a polite suggestion that compilers routinely ignore, forcing systems programmers back to `#define` macros whenever inlining is mandatory for performance or stack discipline. C4 turns inlining into an explicit three-level contract:
+- **`inline`:** **mandatory.** If the compiler cannot inline the call (recursion, varargs, address taken), it is a compile error. This makes `inline` functions an honest replacement for function-like macros.
+- **`inlinable`:** compiler discretion / hint.
+- **`noinline`:** strictly forbidden (essential for stack-frame isolation, profiling, and cold error paths).
+
+## {{s:id10004}}
+
+When we audited the entire Research Unix V7 kernel and userland (plus `pari.h`), roughly 96% of all `#define` macros collapsed cleanly into `const`, `is`, guaranteed-DCE `if`, and mandatory `inline`. The remaining ~3.8% fell into six small, well-understood special-form capabilities:
+1. Struct field / member aliases (`b_actf` aliasing `av_forw`).
+2. Place-yielding lvalue forms (`gel(x, i) := v`).
+3. Conditionally evaluated (call-by-name) arguments, with evaluation mode visible in the signature (for `ASSERT` and `sputc`).
+4. Source-text capture via `intrinsic.source(e)` (replacing Reiser `cpp` stringification in assertions).
+5. Hygienic-by-default binding with explicit capture declarations when referencing caller locals.
+6. Named pattern groups inside `match` (replacing awk's `LEAF`/`UNARY` case-label macros).
+
+For general **operatives / fexprs** (June 2026, Thread 423, drawing on LISP 1.5, John Shutt's Kernel/`$vau`, Nathan Braswell's Kraken online partial evaluator, and Ross Angle's Fexpress binding-time contracts), C4 avoids the false choice between banning dynamic operatives and turning the whole language into a slow interpreter.
+
+Parameter modes form one clean three-point axis: **evaluated `value`**, **`@T` reference**, and **unevaluated `operand<T>`**. Resolvable operatives compile via partial evaluation and binding-time contracts straight down to native machine instructions. Unresolvable dynamic operatives fall into a residual bucket handled by **`eval(term, env_record) -> value`**, where **`eval` is an ordinary library function linked in only when used** (zero bytes in binaries that never need it). Escaping operands carry an explicit first-class `env_record` with known layout (containing only referenced free variables), solving the classic upward-funarg problem with zero dynamic stack peeking.

@@ -1,0 +1,78 @@
+# {{c:id00700}}
+
+*Warts solved: Array-to-pointer decay (Wart #6), null-terminated string buffer overflows (Wart #7), and weak `typedef` without invariant enforcement (Wart #10).*
+
+In C, a percentage is an `int` with a comment reading `/* 0..100 */`. A 16-byte buffer decays into a bare pointer the moment you pass it to a helper function. A string is a `char *` whose length you cannot know without scanning memory until you hit a zero byte or a page fault. Every one of these failures comes from throwing away bounds, capacity, and invariants at function boundaries.
+
+C4 moves all three into the type system, checks them once at the entry boundary, and compiles interior code to straight machine speed.
+
+## {{s:id07001}}
+
+Any type can carry a pure boolean `where` predicate over `self`, composed with `and`, `or`, `not`, or named pure predicates:
+
+```c4
+type Pct   is u8 nowrap where self in 0..100 else clamp;
+type Port  is u16 be nowrap where self in 1..65535 else exit;
+type Weird is u32 where (even and positive) or sentinel;
+```
+
+At every boundary where an unrefined integer enters a refined type, the compiler runs three steps in order:
+1. **Prove it statically** (for example, inside a dominating `if (raw in 0..100)` branch) and elide the runtime check completely.
+2. **Disprove it statically** (for example, assigning `150` to a `trap` percentage) and reject it at compile time.
+3. **Emit a single boundary check.** Once a value inhabits `Pct`, interior code trusts it and never rechecks it.
+
+## {{s:id07002}}
+
+Every refinement failure policy obeys one strict rule, **the Violation Law**: a policy must either produce a valid inhabitant of the refined type or diverge (`never` bottom type). An `else ignore` policy is illegal because it would forge an invalid value.
+
+| Policy | Behavior on Out-of-Domain Input |
+|---|---|
+| `trap` (default in debug) | Deterministic runtime fault |
+| `else clamp` | Clamps out-of-range value to nearest valid endpoint |
+| `else 100` | Substitutes a verified valid fallback literal |
+| `else exit` | Diverges cleanly |
+| `else fix(self)` | Calls a repair function returning a valid `T` or `never` |
+| `try raw as Pct` | Yields sum type `Pct \| RangeError`, forcing exhaustive `match` |
+
+## {{s:id07003}}
+
+C's postfix `u8 buf[16]` splits the element type from its length and evaporates across function calls. C4 replaces it with one unified prefix bracket `[min..max]T` spanning five storage disciplines:
+
+| Type | Storage Discipline | Derived Mobility |
+|---|---|---|
+| `[16]u8` | Fixed inline array (`len = cap = 16`) | `pinned` |
+| `[..16]u8` | Bounded inline buffer (`0..16`, stack/struct, zero alloc) | `pinned` |
+| `[1..16]u8` | Bounded non-empty inline buffer (`1..16`) | `pinned` |
+| `[1..]u8` | Growable non-empty (**structural replacement for non-null**: `first()` returns `T`, not optional) | `movable` |
+| `[..]u8` | Growable dynamic buffer (may be empty) | `movable` |
+
+**Mobility falls straight out of capacity.** One of C++'s deadliest bugs is taking a pointer into a `std::vector`, pushing one item, triggering a reallocation, and dangling the pointer. C4 catches that bug statically without a full Rust borrow checker:
+- Fixed-maxcap containers (`[16]u8`, `[..16]u8`) are **`pinned`** by default: they never reallocate, so interior pointers remain valid across pushes and length changes.
+- Unbounded containers (`[..]u8`, `[1..]u8`) are **`movable`** by default: the compiler forbids holding raw interior pointers across mutations (use indices or handles instead).
+- Both `pinned` and `movable` can be overridden explicitly (for instance, pinning a heap buffer so overflow fails cleanly instead of reallocating). Linked lists are simply collections of individually allocated `pinned` nodes: dynamic length, stable addresses.
+
+## {{s:id07004}}
+
+Dynamic storage always names its allocator right in the type: `in heap`, `in static`, or `in arena(a)`. Nothing hides an allocation behind an ordinary-looking value.
+
+When embedded systems or wire protocols require tight packing of container metadata, **Dargent-style physical layout overrides** let the programmer dictate the exact byte and bit layout of a container:
+
+```c4
+type TinyBuf is [..16]u8 layout { len at 0: u4; data at 4 };
+```
+
+The default layout for `[..16]u8` is `{ len: u8, data: [16]u8 }`; the override packs `len` into a 4-bit nibble while keeping the exact same container interface.
+
+## {{s:id07005}}
+
+C4 kills magic `string` types that hide heap allocations or confuse bytes with characters. Character encoding is an adjective just like endianness (`byte utf8`, `byte ascii`, `char(latin1)`), and strings form a transparent four-rung ladder:
+
+1. **`str`** is the literal type `[N]byte utf8 in static` (lives in rodata, length known at compile time).
+2. **`type Text is slice(byte utf8)`** is a zero-copy immutable pointer-plus-length view.
+3. **`[..32]byte utf8`** is a bounded inline mutable buffer (literal copies checked for capacity at compile time).
+4. **`type String is [..]byte utf8 in heap`** is an owned, growable heap string (`var s String := "boot ok";` allocates transparently because `in heap` sits in the type).
+
+Three finishing touches eliminate routine Unicode errors:
+- **`codepoint`** is a 32-bit Unicode scalar value.
+- **`len` vs. `cnt`:** `.len` is always the exact **byte** count (`"café".len = 5`); `.cnt` is always the **unit/scalar** count (`"café".cnt = 4`).
+- ASCII literals coerce freely to UTF-8; narrowing UTF-8 back to ASCII is a checked coercion obeying the Violation Law. String escapes follow JavaScript's clean set (`\n \t \r \\ \" \0 \xHH \uHHHH \u{1..6 hex}`).

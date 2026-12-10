@@ -1,0 +1,4 @@
+Creation-Date: 2026-12-10
+Last-Modified: 2026-12-10
+Output-Formats:
+Tagline: C-like modules without header guards, LAPACK/Fortran/Ada whole-program optimization signatures, Axis 5 SMP concurrency and reentrancy, per-type reflection, and compiler-persisted codebase graph queries.

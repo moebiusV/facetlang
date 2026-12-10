@@ -1,0 +1,102 @@
+# outline.txt — The Design of C4 (Project Facet)
+# Order is the order of the book; UUIDs are pure identity, not numbers.
+
+c:label:Chapter
+s:root:unit
+
+d:id00001  Introduction: Where Did the Fun and Power Go?
+
+c:id00100  The Twelve Warts of C
+s1:id01001  The Twelve Structural Defects
+s1:id01002  Why Existing Successors Missed the Mark
+
+c:id00200  The Founding Principles
+s1:id02001  Separate Physical Representation from Logical Constraints
+s1:id02002  The One Law: Knowable, Not Noisy
+s1:id02003  Start From Standard C, Modify Where C4 Speaks
+s1:id02004  Zero Undefined Behavior Means Hardware Honesty
+s1:id02005  Parsimony of Concepts and ACM Pseudocode Parity
+s1:id02006  Debuggable, Not Preventive
+s1:id02007  One Continuous Descent: Value to View to Assembly
+
+c:id00300  Representation in the Type: The Five Axes
+s1:id03001  Raw Storage and Interpretation Adjectives
+s1:id03002  The Five Orthogonal Axes
+s1:id03003  Byte Order in the Type: Big, Little, PDP-11, and GUIDs
+s1:id03004  Honest Integers: Ending Overflow UB
+s1:id03005  Adjective Juxtaposition and Curly Aspect Escape Hatches
+s1:id03006  Distinct Nominal Types and the Strict Triad
+
+c:id00400  The Crown Jewel: The Operator Precedence Ladder
+s1:id04001  Fifty Years of Bitwise Confusion and Unix Compiler Forensics
+s1:id04002  The Fifteen-Tier Monotonic Ladder
+s1:id04003  Pascal's Gradient Finished and the Bitwise Paradox Dissolved
+s1:id04004  Repeating Boolean-Ring Algebra and the Visual Wall
+s1:id04005  Reclaiming Caret for Exponentiation and Typed Lowering
+s1:id04006  Shifts at the Exponent Tier and the Negative-Shift Caveat
+s1:id04007  Tight Unary Minus: The Excel and Trit Ruling
+s1:id04008  Four-Pillar Hardware Honesty
+s1:id04009  Chainable Comparisons and Assignment Mini-Folds
+s1:id04010  External Validation: PARI/GP and The Bracketizer
+
+c:id00500  Syntax Niceties That Pay Rent
+s1:id05001  Splitting Definition, Equality, and Assignment
+s1:id05002  Inequality, Inclusive Ranges, and Membership
+s1:id05003  References Without Sigil Soup: Address-Of and Prefix Dereference
+s1:id05004  Progn Blocks, No Comma Operator, and No Ternary
+s1:id05005  Juxtaposed Initializers and Compound-Literal Constructors
+s1:id05006  Go-Style Functions and the Death of the Spiral Rule
+s1:id05007  Per-File Editions and First-Class Semantic Versions
+
+c:id00600  Tunion, Match, and Disciplined Early-C Overlays
+s1:id06001  Keeping Early C's Power Without Its Warts
+s1:id06002  Four Aggregate Constructs
+s1:id06003  Layout-Explicit Tunion Overlays and Shared Headers
+s1:id06004  Linear Views: Dissolving Strict Aliasing and Volatile MMIO
+s1:id06005  Two-by-Two Dispatch Symmetry: Switch and Match
+
+c:id00700  Refinements, Storage, Mobility, and Honest Strings
+s1:id07001  Refinement Types: Checked Once, Then Trusted
+s1:id07002  The Violation Law
+s1:id07003  One Storage Bracket and Capacity-Derived Mobility
+s1:id07004  Named Allocators and Dargent Container Layouts
+s1:id07005  The Honest Four-Rung String Ladder
+
+c:id00800  The Number Stack: Tower, COBOL PIC, Units, and Algebras
+s1:id08001  No Operator Overloading and the Static Number Tower
+s1:id08002  COBOL PIC Representation and Rounding Modes
+s1:id08003  Erased Compile-Time Units of Measure
+s1:id08004  Parameterized Algebras and Optimizer Law Flags
+
+c:id00900  Functional Programming Without Hidden Allocation
+s1:id09001  Bracketless Generics Bounded by Where
+s1:id09002  Core Combinators and Guaranteed Pipeline Fusion
+s1:id09003  Accumulation Loops, Comprehensions, Laziness, and Tail Calls
+
+c:id01000  Killing the Preprocessor: DCE, Comptime, and Hybrid Fexprs
+s1:id10001  Guaranteed Scheme-TCO-Grade Dead-Code Elimination
+s1:id10002  Parse-Don't-Resolve Conditionals and Modal Notation
+s1:id10003  Three-Level Inlining Policy
+s1:id10004  Special Forms and Hybrid Linkable Fexprs
+
+c:id01100  The ABI: The Interface Travels With the Binary
+s1:id11001  Default C Linkage and Content-Addressed Interface Sections
+s1:id11002  The Two-Hash Verification Split
+s1:id11003  Opt-In Dual-Body Compilation in Private Sections
+s1:id11004  Function Identity, Sidecar Mangling, and Alias Versioning
+s1:id11005  Header Emission, Inspection Tooling, and the Bridge to Assembly
+
+c:id01200  The Representation Floor: Cooperative Inline Assembly
+s1:id12001  Crossing the Bridge From ABI to Instructions
+s1:id12002  Architecture-Tagged Blocks and Mandatory Portable Fallbacks
+s1:id12003  Names Are Addresses and Effects Are Inferred
+s1:id12004  Scratch Registers, Comptime Immediates, and Calls Inside Assembly
+s1:id12005  Intrinsics as Assembly Functions and Additive Clobbers
+
+c:id01300  Modules, Concurrency, and Whole-Program Debuggability
+s1:id13001  A C-Like Module System Without Header Guards
+s1:id13002  LAPACK, Fortran, and Ada Optimization Signatures
+s1:id13003  Reentrancy, Threading, and the Fifth Type Axis
+s1:id13004  Reflection and Compiler-Persisted Codebase Graph Queries
+
+d:id01400  Afterword: From Chronicle to Compiler

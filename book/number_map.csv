@@ -1,0 +1,83 @@
+uuid,kind,title,label,short,style,n,rendered,parent
+id00001,division,Introduction: Where Did the Fun and Power Go?,,,,,Introduction: Where Did the Fun and Power Go?,
+id00100,chapter,The Twelve Warts of C,Chapter,Chapter,arabic,1,Chapter 1,
+id01001,section,The Twelve Structural Defects,,,arabic,1,§1.1,id00100
+id01002,section,Why Existing Successors Missed the Mark,,,arabic,2,§1.2,id00100
+id00200,chapter,The Founding Principles,Chapter,Chapter,arabic,2,Chapter 2,
+id02001,section,Separate Physical Representation from Logical Constraints,,,arabic,1,§2.1,id00200
+id02002,section,"The One Law: Knowable, Not Noisy",,,arabic,2,§2.2,id00200
+id02003,section,"Start From Standard C, Modify Where C4 Speaks",,,arabic,3,§2.3,id00200
+id02004,section,Zero Undefined Behavior Means Hardware Honesty,,,arabic,4,§2.4,id00200
+id02005,section,Parsimony of Concepts and ACM Pseudocode Parity,,,arabic,5,§2.5,id00200
+id02006,section,"Debuggable, Not Preventive",,,arabic,6,§2.6,id00200
+id02007,section,One Continuous Descent: Value to View to Assembly,,,arabic,7,§2.7,id00200
+id00300,chapter,Representation in the Type: The Five Axes,Chapter,Chapter,arabic,3,Chapter 3,
+id03001,section,Raw Storage and Interpretation Adjectives,,,arabic,1,§3.1,id00300
+id03002,section,The Five Orthogonal Axes,,,arabic,2,§3.2,id00300
+id03003,section,"Byte Order in the Type: Big, Little, PDP-11, and GUIDs",,,arabic,3,§3.3,id00300
+id03004,section,Honest Integers: Ending Overflow UB,,,arabic,4,§3.4,id00300
+id03005,section,Adjective Juxtaposition and Curly Aspect Escape Hatches,,,arabic,5,§3.5,id00300
+id03006,section,Distinct Nominal Types and the Strict Triad,,,arabic,6,§3.6,id00300
+id00400,chapter,The Crown Jewel: The Operator Precedence Ladder,Chapter,Chapter,arabic,4,Chapter 4,
+id04001,section,Fifty Years of Bitwise Confusion and Unix Compiler Forensics,,,arabic,1,§4.1,id00400
+id04002,section,The Fifteen-Tier Monotonic Ladder,,,arabic,2,§4.2,id00400
+id04003,section,Pascal's Gradient Finished and the Bitwise Paradox Dissolved,,,arabic,3,§4.3,id00400
+id04004,section,Repeating Boolean-Ring Algebra and the Visual Wall,,,arabic,4,§4.4,id00400
+id04005,section,Reclaiming Caret for Exponentiation and Typed Lowering,,,arabic,5,§4.5,id00400
+id04006,section,Shifts at the Exponent Tier and the Negative-Shift Caveat,,,arabic,6,§4.6,id00400
+id04007,section,Tight Unary Minus: The Excel and Trit Ruling,,,arabic,7,§4.7,id00400
+id04008,section,Four-Pillar Hardware Honesty,,,arabic,8,§4.8,id00400
+id04009,section,Chainable Comparisons and Assignment Mini-Folds,,,arabic,9,§4.9,id00400
+id04010,section,External Validation: PARI/GP and The Bracketizer,,,arabic,10,§4.10,id00400
+id00500,chapter,Syntax Niceties That Pay Rent,Chapter,Chapter,arabic,5,Chapter 5,
+id05001,section,"Splitting Definition, Equality, and Assignment",,,arabic,1,§5.1,id00500
+id05002,section,"Inequality, Inclusive Ranges, and Membership",,,arabic,2,§5.2,id00500
+id05003,section,References Without Sigil Soup: Address-Of and Prefix Dereference,,,arabic,3,§5.3,id00500
+id05004,section,"Progn Blocks, No Comma Operator, and No Ternary",,,arabic,4,§5.4,id00500
+id05005,section,Juxtaposed Initializers and Compound-Literal Constructors,,,arabic,5,§5.5,id00500
+id05006,section,Go-Style Functions and the Death of the Spiral Rule,,,arabic,6,§5.6,id00500
+id05007,section,Per-File Editions and First-Class Semantic Versions,,,arabic,7,§5.7,id00500
+id00600,chapter,"Tunion, Match, and Disciplined Early-C Overlays",Chapter,Chapter,arabic,6,Chapter 6,
+id06001,section,Keeping Early C's Power Without Its Warts,,,arabic,1,§6.1,id00600
+id06002,section,Four Aggregate Constructs,,,arabic,2,§6.2,id00600
+id06003,section,Layout-Explicit Tunion Overlays and Shared Headers,,,arabic,3,§6.3,id00600
+id06004,section,Linear Views: Dissolving Strict Aliasing and Volatile MMIO,,,arabic,4,§6.4,id00600
+id06005,section,Two-by-Two Dispatch Symmetry: Switch and Match,,,arabic,5,§6.5,id00600
+id00700,chapter,"Refinements, Storage, Mobility, and Honest Strings",Chapter,Chapter,arabic,7,Chapter 7,
+id07001,section,"Refinement Types: Checked Once, Then Trusted",,,arabic,1,§7.1,id00700
+id07002,section,The Violation Law,,,arabic,2,§7.2,id00700
+id07003,section,One Storage Bracket and Capacity-Derived Mobility,,,arabic,3,§7.3,id00700
+id07004,section,Named Allocators and Dargent Container Layouts,,,arabic,4,§7.4,id00700
+id07005,section,The Honest Four-Rung String Ladder,,,arabic,5,§7.5,id00700
+id00800,chapter,"The Number Stack: Tower, COBOL PIC, Units, and Algebras",Chapter,Chapter,arabic,8,Chapter 8,
+id08001,section,No Operator Overloading and the Static Number Tower,,,arabic,1,§8.1,id00800
+id08002,section,COBOL PIC Representation and Rounding Modes,,,arabic,2,§8.2,id00800
+id08003,section,Erased Compile-Time Units of Measure,,,arabic,3,§8.3,id00800
+id08004,section,Parameterized Algebras and Optimizer Law Flags,,,arabic,4,§8.4,id00800
+id00900,chapter,Functional Programming Without Hidden Allocation,Chapter,Chapter,arabic,9,Chapter 9,
+id09001,section,Bracketless Generics Bounded by Where,,,arabic,1,§9.1,id00900
+id09002,section,Core Combinators and Guaranteed Pipeline Fusion,,,arabic,2,§9.2,id00900
+id09003,section,"Accumulation Loops, Comprehensions, Laziness, and Tail Calls",,,arabic,3,§9.3,id00900
+id01000,chapter,"Killing the Preprocessor: DCE, Comptime, and Hybrid Fexprs",Chapter,Chapter,arabic,10,Chapter 10,
+id10001,section,Guaranteed Scheme-TCO-Grade Dead-Code Elimination,,,arabic,1,§10.1,id01000
+id10002,section,Parse-Don't-Resolve Conditionals and Modal Notation,,,arabic,2,§10.2,id01000
+id10003,section,Three-Level Inlining Policy,,,arabic,3,§10.3,id01000
+id10004,section,Special Forms and Hybrid Linkable Fexprs,,,arabic,4,§10.4,id01000
+id01100,chapter,The ABI: The Interface Travels With the Binary,Chapter,Chapter,arabic,11,Chapter 11,
+id11001,section,Default C Linkage and Content-Addressed Interface Sections,,,arabic,1,§11.1,id01100
+id11002,section,The Two-Hash Verification Split,,,arabic,2,§11.2,id01100
+id11003,section,Opt-In Dual-Body Compilation in Private Sections,,,arabic,3,§11.3,id01100
+id11004,section,"Function Identity, Sidecar Mangling, and Alias Versioning",,,arabic,4,§11.4,id01100
+id11005,section,"Header Emission, Inspection Tooling, and the Bridge to Assembly",,,arabic,5,§11.5,id01100
+id01200,chapter,The Representation Floor: Cooperative Inline Assembly,Chapter,Chapter,arabic,12,Chapter 12,
+id12001,section,Crossing the Bridge From ABI to Instructions,,,arabic,1,§12.1,id01200
+id12002,section,Architecture-Tagged Blocks and Mandatory Portable Fallbacks,,,arabic,2,§12.2,id01200
+id12003,section,Names Are Addresses and Effects Are Inferred,,,arabic,3,§12.3,id01200
+id12004,section,"Scratch Registers, Comptime Immediates, and Calls Inside Assembly",,,arabic,4,§12.4,id01200
+id12005,section,Intrinsics as Assembly Functions and Additive Clobbers,,,arabic,5,§12.5,id01200
+id01300,chapter,"Modules, Concurrency, and Whole-Program Debuggability",Chapter,Chapter,arabic,13,Chapter 13,
+id13001,section,A C-Like Module System Without Header Guards,,,arabic,1,§13.1,id01300
+id13002,section,"LAPACK, Fortran, and Ada Optimization Signatures",,,arabic,2,§13.2,id01300
+id13003,section,"Reentrancy, Threading, and the Fifth Type Axis",,,arabic,3,§13.3,id01300
+id13004,section,Reflection and Compiler-Persisted Codebase Graph Queries,,,arabic,4,§13.4,id01300
+id01400,division,Afterword: From Chronicle to Compiler,,,,,Afterword: From Chronicle to Compiler,

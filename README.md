@@ -1,6 +1,8 @@
-# Facet
+# C4 (Project Facet)
 
-A systems programming language designed as a direct, disciplined evolution of C: separating **physical representation** (size, layout, endianness, overflow policy, storage) from **logical constraints** (refinement types, tagged sum types, exhaustive matching), repairing C's operator precedence and preprocessor hazards, and keeping every fact about representation knowable from the type.
+*Explosively powerful. Give me back my portable assembler.*
+
+**Facet** is the design project; **C4** is the language: a systems programming language evolved directly from standard C, separating **physical representation** (size, layout, endianness, overflow policy, storage) from **logical constraints** (refinement types, layout-explicit `tunion` overlays, linear views), repairing C's operator precedence and preprocessor hazards, and keeping every fact about representation knowable from the type.
 
 **Status:** specification and HBNF grammars (revision 0.1). No compiler backend yet — the AST will later be wired to LLVM (and translated to C99/C++, Rust, Zig, Ada, and other targets through [HyperBNF](https://github.com/moebiusV/hbnf)).
 
@@ -22,6 +24,7 @@ Where the Facet specification is silent, standard C semantics win; where the Fac
 
 ## Repository Layout
 
+- [`book/`](book/) — ***The Design of C4*** (`buildabook` volume, 52 pages): narrative chapter-by-chapter book starting from "Where Did the Fun and Power Go?" and the 12 Warts of C through every mechanism, built to [PDF](book/the-design-of-c4.pdf) and [HTML](book/the-design-of-c4.html).
 - [`ROADMAP.md`](ROADMAP.md) — phased plan from spec & HBNF grammar through HBNF Tier-2 lowering and the LLVM backend.
 - [`spec/`](spec/) — canonical language specification and provenance:
   - [`spec/facet-v4.md`](spec/facet-v4.md) — **canonical unified specification (Revision 4.0)**: single authoritative spec integrating all settled rulings, the precedence ladder, disciplined early-C `tunion` overlays, restored §13 Linkage, guaranteed DCE, C-like modules, number tower / COBOL `PIC` / units / algebras, combinators, reentrancy/SMP, `facetver`, and open design choices.
