@@ -1,6 +1,6 @@
 ; facet0-words.hbnf — lexical tokens for Core Facet (Facet-0).
 ; Evolved from HBNF's c99-words.hbnf per the C-evolution rule: standard C tokens
-; modified to match spec/facet-rulings-handoff.md (Unicode operators, 0b/0o/0x
+; modified to match spec/facet-v4.md (Unicode operators, 0b/0o/0x
 ; literals, '_' digit separators, 3e5 floats without colliding with '..' ranges).
 prefix none
 whitespace none

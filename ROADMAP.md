@@ -2,21 +2,17 @@
 
 > **Scope right now:** Specification and HyperBNF grammars only (modeled on `9Frank`). The AST will later be wired to LLVM for native compilation and to HyperBNF's `languages/` pipeline for source-to-source lowering to C99/C++, Rust, Zig, Ada, and other targets.
 >
-> **Governing Rule:** Treat Facet as an evolution of standard C — start from C (and `c99.hbnf`) and modify incrementally to fit the Facet specification (`spec/facet-rulings-handoff.md` overrides `spec/facet-design-report-v3.md` wherever they differ).
+> **Governing Rule:** Treat Facet as an evolution of standard C — start from C (and `c99.hbnf`) and modify incrementally to fit the canonical specification ([`spec/facet-v4.md`](spec/facet-v4.md)).
 
 ---
 
 ## Phase 0 — Core Facet (`Facet-0`) Spec & Executable HBNF Grammar *(Current)*
 
-- [x] Consolidate Facet specification documents into [`spec/`](spec/).
-- [x] Author initial `Facet-0` HBNF grammar ([`grammars/facet0.hbnf`](grammars/facet0.hbnf) + [`grammars/facet0-words.hbnf`](grammars/facet0-words.hbnf)) evolved directly from C99 with Facet's settled operator/precedence table, adjectives, `tunion`, `match`, `let`/`var`/`const`, blocks-as-expressions, and loops.
-- [ ] Close the four load-bearing open spec questions (using C-evolution defaults unless overridden):
-  1. **Statement termination:** mandatory `;` (C default — simplest lexer, zero ambiguity with juxtaposed type adjectives).
-  2. **Struct / enum / tunion declaration syntax:** C-derived `struct Name { field Type; ... }`, `enum Name { ... }`, `tunion Name { Tag(Type); ... }`.
-  3. **Control flow / loops:** C-derived `while (cond) { ... }`, `for (init; cond; step) { ... }`, `loop { ... }`, `break`, `continue`, plus labelled blocks.
-  4. **Constructor literals in header position (`spec/facet-brace-ambiguity-note.md`):** adopt C compound-literal `(T){ ... }` for construction so `T { ... }` patterns never collide with header braces.
-- [ ] Settle secondary open items: block comments (`/* ... */`, nesting?), `match` pattern grammar, `_` digit separators, UAX #31 vs. ASCII identifiers, juxtaposed initializers (`spec/facet-initializer-syntax-note.md`), module/import surface syntax, and `?` postfix reservation.
-- [ ] Grow `tests/` with positive and negative `.facet` test suites covering every rule in `facet-rulings-handoff.md` (migrating golden expression tests from `faceparser`).
+- [x] Consolidate the entire Facet design chronicle, restored §13 Linkage, disciplined early-C `tunion` overlays, and all May–December 2026 rulings into one canonical specification ([`spec/facet-v4.md`](spec/facet-v4.md)) and retire superseded pre-v4 drafts into [`spec/archive/`](spec/archive/).
+- [x] Author initial `Facet-0` HBNF grammar ([`grammars/facet0.hbnf`](grammars/facet0.hbnf) + [`grammars/facet0-words.hbnf`](grammars/facet0-words.hbnf)) evolved directly from C99 with Facet's settled precedence ladder, adjectives, `tunion` + `layout` overlays, `match`, `let`/`var`/`const`, `progn` blocks, and loops.
+- [x] Settle the four load-bearing Phase-0 surface choices (mandatory `;`, C-derived `struct`/`union`/`enum`/`tunion` with Plan 9 anonymous headers, C-derived loops + `for...fold`/`for...yield`, and `(T){ ... }` compound-literal constructors).
+- [ ] Close the compact remaining decision queue in [`spec/facet-v4.md` §18](spec/facet-v4.md#18-open-design-choices-compact-decision-queue).
+- [ ] Grow `tests/` with positive and negative `.facet` test suites covering every rule in `spec/facet-v4.md` §4 (migrating golden expression tests from `faceparser`).
 
 ## Phase 1 — HBNF Integration (`Facet-0` as Tier-2 AST & Default Jet Language)
 

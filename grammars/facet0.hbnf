@@ -1,7 +1,7 @@
 ; facet0.hbnf — Core Facet (Facet-0) grammar in HyperBNF.
 ;
 ; Governing rule: Standard C (evolved from HBNF's c99.hbnf), modified to fit
-; spec/facet-rulings-handoff.md and spec/facet-design-report-v3.md.
+; spec/facet-v4.md (canonical Facet Specification Revision 4.0).
 ;
 ; Settled Facet-0 syntax choices:
 ;   - Mandatory ';' statement terminators (except trailing value expression in a block).

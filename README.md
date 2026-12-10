@@ -23,15 +23,10 @@ Where the Facet specification is silent, standard C semantics win; where the Fac
 ## Repository Layout
 
 - [`ROADMAP.md`](ROADMAP.md) — phased plan from spec & HBNF grammar through HBNF Tier-2 lowering and the LLVM backend.
-- [`spec/`](spec/) — the normative specification documents and design notes:
-  - [`spec/facet-chronicle-log.md`](spec/facet-chronicle-log.md) — complete May–September 2026 chronicle design log (full precedence ladder provenance, lost §13 linkage, post-spec subsystems, unclaimed proposals, and spec errata).
-  - [`spec/facet-rulings-handoff.md`](spec/facet-rulings-handoff.md) — settled operator and precedence rulings (supersedes v3 where they differ).
-  - [`spec/facet-design-report-v3.md`](spec/facet-design-report-v3.md) — full language design report (revision 3).
-  - [`spec/facet-grammar.md`](spec/facet-grammar.md) — implementor's EBNF handoff and open questions.
-  - [`spec/facet-state.md`](spec/facet-state.md) — concise overview of what is settled vs. open.
-  - [`spec/facet-brace-ambiguity-note.md`](spec/facet-brace-ambiguity-note.md) — §3.4 struct literal vs. header brace resolution (`(T){ ... }` recommended).
-  - [`spec/facet-initializer-syntax-note.md`](spec/facet-initializer-syntax-note.md) — juxtaposed initializer proposal (`a int 0` vs. `let a int := 0`).
-  - [`spec/facet-unary-minus-proposal.md`](spec/facet-unary-minus-proposal.md) — background proposal (settled by §5 of `facet-rulings-handoff.md`).
+- [`spec/`](spec/) — canonical language specification and provenance:
+  - [`spec/facet-v4.md`](spec/facet-v4.md) — **canonical unified specification (Revision 4.0)**: single authoritative spec integrating all settled rulings, the precedence ladder, disciplined early-C `tunion` overlays, restored §13 Linkage, guaranteed DCE, C-like modules, number tower / COBOL `PIC` / units / algebras, combinators, reentrancy/SMP, `facetver`, and open design choices.
+  - [`spec/facet-chronicle-log.md`](spec/facet-chronicle-log.md) — complete May 2025 – September 2026 chronicle provenance log across all 22 design threads.
+  - [`spec/archive/`](spec/archive/) — retired pre-v4 historical snapshots (`v3` report, early grammar/state/handoff drafts, and standalone design notes).
 - [`grammars/`](grammars/) — executable HyperBNF grammars:
   - [`grammars/facet0-words.hbnf`](grammars/facet0-words.hbnf) — lexical tokens (ASCII + Unicode operators, keywords, comments, numbers, strings).
   - [`grammars/facet0.hbnf`](grammars/facet0.hbnf) — Core Facet (`Facet-0`) HBNF grammar evolved from C99.
