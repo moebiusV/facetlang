@@ -1,0 +1,91 @@
+; facet0-words.hbnf — lexical tokens for Core Facet (Facet-0).
+; Evolved from HBNF's c99-words.hbnf per the C-evolution rule: standard C tokens
+; modified to match spec/facet-rulings-handoff.md (Unicode operators, 0b/0o/0x
+; literals, '_' digit separators, 3e5 floats without colliding with '..' ranges).
+prefix none
+whitespace none
+
+; --- Basic ASCII character classes (self-contained) ---
+SP     = 0x20
+HTAB   = 0x09
+LF     = 0x0A
+CR     = 0x0D
+BS     = 0x5C
+DQUOTE = 0x22
+SQUOTE = 0x27
+DIGIT  = 0x30..0x39
+ALPHA  = 0x41..0x5A | 0x61..0x7A
+
+; --- Identifiers and reserved words ---
+idstart    = ALPHA | "_"
+idchar     = ALPHA | DIGIT | "_"
+word       = idstart *idchar
+
+keyword    = "align" | "and" | "arena" | "as" | "be" | "bool" | "break"
+           | "const" | "continue" | "define" | "else" | "enum" | "false"
+           | "float" | "fn" | "for" | "goto" | "heap" | "if" | "in" | "is"
+           | "le" | "let" | "loop" | "match" | "not" | "nowrap" | "null"
+           | "or" | "packed" | "pub" | "return" | "sat" | "signed" | "sizeof"
+           | "static" | "struct" | "then" | "trap" | "true" | "tunion" | "type"
+           | "union" | "unsigned" | "utf8" | "var" | "view" | "void"
+           | "volatile" | "where" | "while" | "wrap" | "xor"
+
+identifier = word - keyword
+
+; --- Numeric & character constants ---
+; Note: dec-float requires a digit after '.' so '0..10' and '0...len' never lex as floats.
+constant   = floating-constant | integer-constant | character-constant
+
+ex         = 0x78 | 0x58
+bee        = 0x62 | 0x42
+oh         = 0x6F | 0x4F
+you        = 0x75 | 0x55
+ell        = 0x6C | 0x4C
+eee        = 0x65 | 0x45
+eff        = 0x66 | 0x46
+sign       = 0x2B | 0x2D
+
+digsep     = DIGIT | "_"
+digits     = DIGIT *digsep
+bind       = 0x30 | 0x31
+bindigits  = bind *( bind | "_" )
+octd       = 0x30..0x37
+octdigits  = octd *( octd | "_" )
+hexd       = DIGIT | 0x41..0x46 | 0x61..0x66
+hexdigits  = hexd *( hexd | "_" )
+
+long-suffix = 0x6C 0x6C | 0x4C 0x4C | ell
+int-suffix  = you [ long-suffix ] | long-suffix [ you ]
+
+integer-constant  = ( 0x30 ex hexdigits
+                    | 0x30 bee bindigits
+                    | 0x30 oh octdigits
+                    | digits ) [ int-suffix ]
+
+exponent          = eee [ sign ] digits
+dec-float         = digits 0x2E digits [ exponent ] | digits exponent
+floating-constant = dec-float [ eff | ell ]
+
+char-body          = ~( SQUOTE | BS | LF ) | BS ~LF
+character-constant = SQUOTE 1*char-body SQUOTE
+
+; --- String literals ---
+str-body       = ~( DQUOTE | BS | LF ) | BS ( LF | ~LF )
+string-literal = DQUOTE *str-body DQUOTE
+
+; --- Postfix dereference token (rejects adjacent '!=' while allowing 'ptr! = 0') ---
+deref-op = "!" !"="
+
+; --- Unicode operator aliases (Unicode codepoints for portable C/Rust/Zig/Ada codegen) ---
+u-not    = 0x00AC              ; ¬ (U+00AC)
+u-le     = 0x2264              ; ≤ (U+2264)
+u-ge     = 0x2265              ; ≥ (U+2265)
+u-ne     = 0x2260              ; ≠ (U+2260)
+u-xor    = 0x2295              ; ⊕ (U+2295)
+u-assign = 0x2190              ; ← (U+2190)
+
+; --- Whitespace & comments ---
+blank        = SP | HTAB | LF | CR | 0x0B | 0x0C
+comment      = "/*" *( ~"*" | 1*"*" ~( "*" | "/" ) ) 1*"*" "/"
+line-comment = "//" *~LF
+ws           = 1*( blank | comment | line-comment )

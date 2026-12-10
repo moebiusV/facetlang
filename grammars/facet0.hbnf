@@ -1,0 +1,173 @@
+; facet0.hbnf — Core Facet (Facet-0) grammar in HyperBNF.
+;
+; Governing rule: Standard C (evolved from HBNF's c99.hbnf), modified to fit
+; spec/facet-rulings-handoff.md and spec/facet-design-report-v3.md.
+;
+; Settled Facet-0 syntax choices:
+;   - Mandatory ';' statement terminators (except trailing value expression in a block).
+;   - Repaired monotonic precedence ladder (tight unary including '-'/'+', right-assoc '^',
+;     '<<'/'>>' at exponent tier, bitwise above comparison, chainable comparisons,
+;     keyword logic 'and'/'xor'/'or', right-assoc assignment/mini-fold ':=').
+;   - No '==', '!=', '&&', '||', '?:', or comma operator.
+;   - Constructor literals use C compound-literal shape '(Type){ ... }' so header
+;     expressions never collide with body braces (spec/facet-brace-ambiguity-note.md §5.2).
+prefix none
+include "facet0-words.hbnf"
+%start translation-unit
+
+; ---- Top-level items ----
+translation-unit = *top-item
+top-item         = [ "pub" ] ( func-def / type-def / struct-def / tunion-def / enum-def / binding-stmt )
+
+func-def         = ( "define" / "fn" ) identifier "(" [ param-list ] ")" [ return-type ] block-expr
+param-list       = param-group *( "," param-group )
+param-group      = identifier *( "," identifier ) type-spec
+return-type      = "(" type-spec *( "," type-spec ) ")" / type-spec
+
+type-def         = "type" identifier "is" type-spec [ "where" expression ] ";"
+
+struct-def       = ( "struct" / "union" ) identifier "{" *field-decl "}"
+field-decl       = identifier type-spec [ ":" expression ] ";"
+
+tunion-def       = "tunion" identifier "{" *variant-decl "}"
+variant-decl     = identifier [ "(" type-spec *( "," type-spec ) ")" / "{" *field-decl "}" ] ";"
+
+enum-def         = "enum" identifier "{" [ enumerator *( "," enumerator ) [ "," ] ] "}"
+enumerator       = identifier [ ":=" simple-assign-expr ]
+
+; ---- Types: prefix containers/pointers + base noun + representation adjectives + storage ----
+type-spec        = *type-prefix base-type *type-adj [ storage-clause ]
+type-prefix      = "[" [ expression ] [ ".." [ expression ] ] "]"
+                 / "*"
+                 / "@"
+
+base-type        = one of ( "void" "bool" )
+                 | identifier
+
+type-adj         = one of ( "signed" "unsigned" "float" "be" "le" "packed" "volatile"
+                            "wrap" "nowrap" "sat" "trap" "view" "utf8" )
+                 | "align" "(" expression ")"
+
+storage-clause   = "in" ( "heap" | "static" | "arena" "(" expression ")" | identifier )
+
+; ---- Statements & blocks ----
+; A block holds zero or more statements plus an optional trailing value expression.
+block-expr       = "{" *block-item "}"
+block-item       = binding-stmt
+                 | type-def
+                 | struct-def
+                 | tunion-def
+                 | enum-def
+                 | labeled-stmt
+                 | if-stmt
+                 | while-stmt
+                 | for-stmt
+                 | loop-stmt
+                 | jump-stmt
+                 | expr-stmt
+
+binding-stmt     = ( "let" / "var" / "const" ) identifier [ type-spec ] ( ":=" / u-assign ) expression ";"
+labeled-stmt     = identifier ":" block-expr
+
+if-stmt          = "if" "(" expression ")" block-expr [ "else" ( if-stmt / block-expr ) ]
+while-stmt       = "while" "(" expression ")" block-expr
+for-stmt         = "for" "(" ( binding-stmt | [ expression ] ";" ) [ expression ] ";" [ expression ] ")" block-expr
+loop-stmt        = "loop" block-expr
+
+jump-stmt        = "return" [ expression ] ";"
+                 / "break" [ identifier ] [ expression ] ";"
+                 / "continue" [ identifier ] ";"
+                 / "goto" identifier ";"
+
+expr-stmt        = expression [ ";" ]
+                 / ";"
+
+; ---- Match expression ----
+match-expr       = "match" "(" expression ")" "{" *match-arm "}"
+                 | "match" expression "{" *match-arm "}"
+match-arm        = pattern [ "where" expression ] "=>" ( block-expr | simple-assign-expr ) [ "," / ";" ]
+pattern          = "_"
+                 | constant
+                 | string-literal
+                 | "true" | "false" | "null"
+                 | "." identifier [ "(" [ pattern *( "," pattern ) ] ")" ]
+                 | identifier [ "(" [ pattern *( "," pattern ) ] ")" / "{" [ field-pat *( "," field-pat ) [ "," ] ] "}" ]
+field-pat        = identifier [ ":" pattern ]
+
+; ---- Initializers (compound-literal constructors '(Type){ ... }') ----
+init-list        = init-item *( "," init-item ) [ "," ]
+init-item        = [ "." identifier ":" / "[" expression "]" ":" ] simple-assign-expr
+
+; ---- Expressions (strictly ordered per spec/facet-rulings-handoff.md §1–10) ----
+primary-expr     = constant
+                 | 1*string-literal
+                 | one of ( "true" "false" "null" )
+                 | if-expr
+                 | match-expr
+                 | block-expr
+                 | "(" type-spec ")" "{" [ init-list ] "}"
+                 | "(" expression ")"
+                 | identifier
+
+if-expr          = "if" expression "then" expression "else" expression
+
+postfix-expr     = primary-expr *postfix-op
+postfix-op       = "[" expression "]"
+                 / "(" [ arg-list ] ")"
+                 / "." identifier
+                 / deref-op
+                 / "as" type-spec
+                 / "++"
+                 / "--"
+arg-list         = simple-assign-expr *( "," simple-assign-expr )
+
+; Tier 1: Tight unary (all unaries bind tighter than '^' and '<<'/'>>', §5)
+unary-expr       = unary-op unary-expr
+                 | "sizeof" "(" type-spec ")"
+                 | postfix-expr
+unary-op         = one of ( "~" "not" "@" "-" "+" )
+                 / u-not
+
+; Tier 2: Exponentiation (right-associative, §2)
+exp-expr         = unary-expr [ "^" exp-expr ]
+
+; Tier 3: Shift (sits at exponent tier, above multiply, §1)
+shift-expr       = exp-expr *( ( "<<" / ">>" ) exp-expr )
+
+; Tier 4: Multiplicative
+mul-expr         = shift-expr *( ( "*" / "/" / "%" ) shift-expr )
+
+; Tier 5: Additive
+add-expr         = mul-expr *( ( "+" / "-" ) mul-expr )
+
+; Tier 6: Bitwise AND (above comparison, §1)
+band-expr        = add-expr *( "&" !( "|" / "=" ) add-expr )
+
+; Tier 7: Bitwise XOR ('&|' or '⊕', §2)
+bxor-expr        = band-expr *( ( "&|" !"=" / u-xor ) band-expr )
+
+; Tier 8: Bitwise OR
+bor-expr         = bxor-expr *( "|" !"=" bxor-expr )
+
+; Tier 9: Ranges ('..' inclusive, '...' exclusive)
+range-expr       = bor-expr [ ( "..." / ".." ) bor-expr ]
+
+; Tier 10: Chainable comparison ('=' equality, '<>'/'≠' not-equal, §1, §3, §4)
+cmp-expr         = range-expr *( cmp-op range-expr )
+cmp-op           = one of ( "<=" ">=" "<>" "<" ">" "=" "in" )
+                 / u-le / u-ge / u-ne
+
+; Tier 11–13: Keyword logic 'and' > 'xor' > 'or' (§10)
+land-expr        = cmp-expr *( "and" cmp-expr )
+lxor-expr        = land-expr *( "xor" land-expr )
+lor-expr         = lxor-expr *( "or" lxor-expr )
+
+; Tier 14: Assignment & multi-arg mini-folds (right-associative expression, §8)
+; simple-assign-expr is used in comma-delimited lists (calls, initializers, match arms, enums)
+; so multi-arg mini-folds ('acc += 1, 2, 3') never swallow list separators.
+simple-assign-expr = lor-expr [ assign-op simple-assign-expr ]
+assign-expr        = lor-expr [ assign-op simple-assign-expr *( "," simple-assign-expr ) ]
+assign-op          = one of ( "<<=" ">>=" "&|=" ":=" "+=" "-=" "*=" "/=" "%=" "^=" "&=" "|=" )
+                   / u-assign
+
+expression       = assign-expr

@@ -1,0 +1,79 @@
+// Core Facet (Facet-0) smoke test — exercises types, adjectives, tunion, match,
+// precedence, blocks-as-expressions, loops, references, and mini-fold assignment.
+
+pub type Port is u16 be nowrap where self in 1..65535;
+
+pub struct PacketHeader {
+    version u8;
+    flags   u8;
+    length  u16 be;
+    payload []u8 in arena(pkt_arena);
+}
+
+pub tunion ParseResult {
+    Ok(PacketHeader);
+    Err(u32);
+}
+
+enum Color {
+    Red := 1,
+    Green := 2,
+    Blue := 3
+}
+
+pub define parse_packet(raw []u8, limit usize) ParseResult {
+    let min_len usize := 4;
+    if (limit < min_len) {
+        return Err(1);
+    }
+
+    // Tight unary minus, right-assoc exponent, shift above multiply, bitwise above cmp
+    let sq i64 := -3^2;
+    let mask u32 := 1 << 4 + 1;
+    let flags_ok bool := mask & 0x10 = 0x10 and 0 <= limit < 65_536;
+    let xored u32 := mask &| 0xff;
+    let ne_check bool := xored <> 0 and not (sq = 0);
+
+    // Mini-fold assignment, Unicode aliases, call-arg assignment, & blocks-as-expressions
+    var acc u32 := 0;
+    acc += 1, 2, 3;
+    let u_ok bool ← (acc ≤ 10) and (acc ≠ 0) and ¬(acc ≥ 100);
+    let u_xor u32 := acc ⊕ 0x0f;
+    let call_check u32 := combine(acc := 7, u_xor := 8);
+    let computed u32 := {
+        let tmp u32 := acc * 2;
+        tmp + 1
+    };
+
+    // References (@ address-of, ! dereference) and casts
+    let ptr *u32 := @acc;
+    let val u32 := ptr! as u32;
+    let deref_eq bool := ptr! = 7;
+
+    // Loops
+    var i usize := 0;
+    while (i < 4) {
+        i += 1;
+    }
+    for (var j usize := 0; j < 4; j += 1) {
+        if (j = 2) {
+            continue;
+        }
+    }
+
+    // Compound-literal constructor avoids brace ambiguity in headers
+    let hdr PacketHeader := (PacketHeader){
+        .version: 4,
+        .flags: 0,
+        .length: val as u16 be,
+        .payload: raw
+    };
+
+    // Exhaustive match expression
+    let code u32 := match (computed) {
+        0 => 10,
+        _ => computed
+    };
+
+    return Ok(hdr);
+}
