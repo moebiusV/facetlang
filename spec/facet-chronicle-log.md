@@ -78,7 +78,7 @@ Before the name **Facet** was coined on May 25, 2026 (`Thread 267`), David estab
 
 ## Part I: The Crown Jewel — Complete Precedence Ladder Chronicle
 
-> *"This table **is** the language."* — [`archive/facet-state.md`](archive/facet-state.md)
+> *"This table **is** the language."* — historical `facet-state.md` (Aug 19, 2026)
 
 ### 1.1 Final Settled Precedence Ladder (Tightest → Loosest)
 
@@ -332,15 +332,15 @@ A compact list of ideas presented across the chronicle that were **not explicitl
 
 ## Part IV: Live Spec Errata & Reconciliation Table
 
-Concrete defects discovered by cross-checking the chronicle against the pre-v4 drafts (now resolved in [`facet-v4.md`](facet-v4.md); pre-v4 snapshots preserved in [`archive/`](archive/)):
+Concrete defects discovered by cross-checking the chronicle against the superseded pre-v4 drafts (all resolved in [`facet-v4.md`](facet-v4.md); pre-v4 drafts removed from the working tree, preserved in git history):
 
-| File | Defect / Drift Found | Governing Chronicle Ruling |
+| Pre-v4 File | Defect / Drift Found | Governing Chronicle Ruling |
 |---|---|---|
-| [`archive/facet-rulings-handoff.md`](archive/facet-rulings-handoff.md) §9 | Wrote dereference as **postfix `x!`** *(fixed in v4 & handoff)* | **Prefix `!r`** (`[T267, seq 291–292, 2026-08-25]`, matching C `*r`, avoiding Swift `x!`). |
-| [`archive/facet-rulings-handoff.md`](archive/facet-rulings-handoff.md) §1 | Omitted `++` and `--` *(fixed in v4 & handoff)* | Reinstated by David (`[T267, seq 277–278, 2026-08-24]`). |
-| [`archive/facet-rulings-handoff.md`](archive/facet-rulings-handoff.md) Open Q #3 | Claimed `@`/`!` thread wasn't recovered *(closed)* | **Fully recovered** in `[T267, seq 147–158, 2026-05-26]` & `[T515, seq 7]`. |
-| [`archive/facet-design-report-v3.md`](archive/facet-design-report-v3.md) | **Entire §13 Linkage (Thread 501) missing** *(restored in v4 §13)* | Lost when Aug 11 report forked from Thread 267's copy; restored in `facet-v4.md` §13. |
-| [`archive/facet-design-report-v3.md`](archive/facet-design-report-v3.md) line 683 | Ladder diagram printed `^` as bitwise XOR right above §4.1 (`^` = exponent) *(fixed in v4 §4)* | `&\|` / `⊕` is bitwise XOR; `^` is exponentiation. |
-| [`archive/facet-design-report-v3.md`](archive/facet-design-report-v3.md) §4.1 | Claimed `x >> n` is `x / 2^n` without negative-operand floor-vs-truncate caveat *(fixed in v4 §4)* | ASR rounds toward $-\infty$ (`(-7) >> 1 = -4`), division truncates toward $0$. |
-| [`archive/facet-design-report-v3.md`](archive/facet-design-report-v3.md) §4.12 & line 447 | Stale §4.12 heading; line 447 `p.version = 1` *(fixed in v4)* | Tight unary prefixes; `p.version := 1`; `facet_pow*` & `x =- 4` hard error integrated. |
-| [`archive/facet-grammar.md`](archive/facet-grammar.md) & [`archive/facet-state.md`](archive/facet-state.md) | Frozen at Aug 19 (superseded by Aug 19–25 & Sep rulings; archived) | Superseded by canonical [`facet-v4.md`](facet-v4.md). |
+| `facet-rulings-handoff.md` §9 | Wrote dereference as **postfix `x!`** *(fixed in v4)* | **Prefix `!r`** (`[T267, seq 291–292, 2026-08-25]`, matching C `*r`, avoiding Swift `x!`). |
+| `facet-rulings-handoff.md` §1 | Omitted `++` and `--` *(fixed in v4)* | Reinstated by David (`[T267, seq 277–278, 2026-08-24]`). |
+| `facet-rulings-handoff.md` Open Q #3 | Claimed `@`/`!` thread wasn't recovered *(closed)* | **Fully recovered** in `[T267, seq 147–158, 2026-05-26]` & `[T515, seq 7]`. |
+| `facet-design-report-v3.md` | **Entire §13 Linkage (Thread 501) missing** *(restored in v4 §13)* | Lost when Aug 11 report forked from Thread 267's copy; restored in `facet-v4.md` §13. |
+| `facet-design-report-v3.md` line 683 | Ladder diagram printed `^` as bitwise XOR right above §4.1 (`^` = exponent) *(fixed in v4 §4)* | `&\|` / `⊕` is bitwise XOR; `^` is exponentiation. |
+| `facet-design-report-v3.md` §4.1 | Claimed `x >> n` is `x / 2^n` without negative-operand floor-vs-truncate caveat *(fixed in v4 §4)* | ASR rounds toward $-\infty$ (`(-7) >> 1 = -4`), division truncates toward $0$. |
+| `facet-design-report-v3.md` §4.12 & line 447 | Stale §4.12 heading; line 447 `p.version = 1` *(fixed in v4)* | Tight unary prefixes; `p.version := 1`; `facet_pow*` & `x =- 4` hard error integrated. |
+| `facet-grammar.md` & `facet-state.md` | Frozen at Aug 19 (superseded by Aug 19–25 & Sep rulings; removed) | Superseded by canonical [`facet-v4.md`](facet-v4.md). |

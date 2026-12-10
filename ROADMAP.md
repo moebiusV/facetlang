@@ -8,7 +8,7 @@
 
 ## Phase 0 — Core Facet (`Facet-0`) Spec & Executable HBNF Grammar *(Current)*
 
-- [x] Consolidate the entire Facet design chronicle, restored §13 Linkage, disciplined early-C `tunion` overlays, and all May–December 2026 rulings into one canonical specification ([`spec/facet-v4.md`](spec/facet-v4.md)) and retire superseded pre-v4 drafts into [`spec/archive/`](spec/archive/).
+- [x] Consolidate the entire Facet design chronicle, restored §13 Linkage, disciplined early-C `tunion` overlays, and all May–December 2026 rulings into one canonical specification ([`spec/facet-v4.md`](spec/facet-v4.md)) and remove all superseded pre-v4 drafts.
 - [x] Author initial `Facet-0` HBNF grammar ([`grammars/facet0.hbnf`](grammars/facet0.hbnf) + [`grammars/facet0-words.hbnf`](grammars/facet0-words.hbnf)) evolved directly from C99 with Facet's settled precedence ladder, adjectives, `tunion` + `layout` overlays, `match`, `let`/`var`/`const`, `progn` blocks, and loops.
 - [x] Settle the four load-bearing Phase-0 surface choices (mandatory `;`, C-derived `struct`/`union`/`enum`/`tunion` with Plan 9 anonymous headers, C-derived loops + `for...fold`/`for...yield`, and `(T){ ... }` compound-literal constructors).
 - [ ] Close the compact remaining decision queue in [`spec/facet-v4.md` §18](spec/facet-v4.md#18-open-design-choices-compact-decision-queue).

@@ -2,7 +2,7 @@
 
 *Give Me Back My Portable Assembler*
 
-**Status:** Canonical unified specification (2026-12-10). Consolidates `facet-design-report-v3.md`, `facet-rulings-handoff.md`, `facet-grammar.md`, `facet-state.md`, the recovered Thread 501 §13 Linkage spec, the pre-Facet genesis charter (`T213`/`T289`), and all May–December 2026 chronicle rulings into a single authoritative document. Full chronological provenance lives in [`facet-chronicle-log.md`](facet-chronicle-log.md); pre-v4 snapshots are preserved in [`archive/`](archive/).
+**Status:** Canonical unified specification (2026-12-10). Consolidates `facet-design-report-v3.md`, `facet-rulings-handoff.md`, `facet-grammar.md`, `facet-state.md`, the recovered Thread 501 §13 Linkage spec, the pre-Facet genesis charter (`T213`/`T289`), and all May–December 2026 chronicle rulings into a single authoritative document. Full chronological provenance lives in [`facet-chronicle-log.md`](facet-chronicle-log.md); superseded pre-v4 drafts have been removed from the working tree (preserved in git history).
 
 ---
 
