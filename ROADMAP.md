@@ -28,10 +28,12 @@
 ## Phase 2 — Full Facet Specification (`facet.hbnf`)
 
 - [ ] Extend `facet0.hbnf` to full Facet (`grammars/facet.hbnf`):
+  - **Disciplined early-C `tunion` overlays** (`layout { ... }` clauses): shared-prefix / common-header field access, arbitrary bit/byte-level tag placement, pointer-tag niches, NaN-boxing, sentinels, and in-place raw-memory/register overlays — recovering what V4–V6 C allowed in an undisciplined way, with verified layout and zero UB.
   - Refinement types (`where self in ...`, `else clamp` / `else exit` / `else fix`).
   - `□` compile-time evaluation & parse-don't-resolve `□if` / `□when` / `□for` / `□match`, and `◇` operatives.
   - Architecture-tagged inline `asm (arch) { ... } clobbers (...) else { ... }`.
   - Implicit generics (`where` constraints), `swap` linearity, views (`raw as u16 be view`), `try` / `erase`, and module/import system (`pub` opt-out).
+  - **"Debuggable, not preventive" codebase graph queries** (`intrinsic.callers`/`callees`/`readers`/`writers`/`effects` backed by persisted compiler graph index).
 - [ ] Write a formal conformance test suite paired with the specification.
 
 ## Phase 3 — Semantic Front End & LLVM Backend

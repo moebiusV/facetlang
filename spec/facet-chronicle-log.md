@@ -10,7 +10,23 @@
 
 ---
 
-## Source Threads Indexed (15 Threads, May 25 – Sep 21, 2026)
+## Source Threads Indexed (22 Threads, May 2025 – Sep 21, 2026)
+
+### Pre-Facet Genesis Threads (May 2025 – May 17, 2026 — Before It Was Named "Facet")
+
+| Thread | Platform | Dates (UTC) | Msgs | Pre-Facet Contribution |
+|---|---|---|---|---|
+| **2416** | `grok_x` | 2025-05-28 | 14 | One-Reference-Only (ORO) memory management (newLISP vs. Common Lisp) — earliest seed of single-owner linear memory without borrow-checker ceremony. |
+| **2976** | `grok_x` | 2025-07-13 | 8 | C3 scoped temp allocation vs. newLISP ORO (*"in lisp, an evaluation level is the same as a scope... their memory management is about as equivalent as it is possible to be"*). |
+| **2977** | `grok_x` | 2025-07-13 | 4 | C3 vs. C vs. Zig systems-programming evaluation. |
+| **2248** | `grok_x` | 2025-08-01 | 6 | HolyC vs. regular C. |
+| **2355** | `grok_x` | 2025-08-25 | 6 | Ada vs. Rust / C++ / COBOL learning curve & FFI. |
+| **125** | `claude_web` | 2026-02-11 | 402 | **newLISP Module System paper** (Modula-2/SML backbone, private-by-default, explicit `pub`, qualified access, selective unqualified import + rename, load-once, DAG cycles) — directly carried into Facet's module design. |
+| **1451** | `grok` | 2026-03-20 | 6 | Zig vs. Rust vs. Odin 2026 comparison. |
+| **213** | `claude_web` | 2026-03-29 | 6 | **Genesis I — "C language syntax and semantics flaws":** David's 12-wart C audit (UB, spiral-rule pointer syntax, `++`/`--` eval order, preprocessor, implicit decls, array decay, NUL strings, `switch` fallthrough, int promotion, weak `typedef`, sequence points, `volatile`) tested against **D** (fixes ~10/12, rejected for GC & template error walls). |
+| **289** | `claude_web` | 2026-05-17 | 16 | **Genesis II — "Low-level C variant with transparent assembly interop":** **First thread where David explicitly sets Facet's design parameters (8 days before Thread 267 named it!)** — no backward-compat shackles, transparent CPU/GPU asm interop, zero UB, exact memory/disk/wire layout, separating abstract types from physical representation, non-opaque function pointers with calling conventions (10–50 line newLISP FFI without `libffi`), banning `<>` for generics, ditching CPP for Lisp-like comptime, no function coloring, rejecting forced monadic/`Io` parameter threading, and the **"Debuggable, Not Preventive"** codebase-as-queryable-graph principle (`@callers`/`@readers`/`@writers`/`@effects`). |
+
+### Core & Post-Spec Facet Threads (May 25 – Sep 21, 2026)
 
 | Thread | Platform | Dates (UTC) | Msgs | Topic & Principal Contributions |
 |---|---|---|---|---|
@@ -30,6 +46,33 @@
 | **748** | `grok` | 2026-09-16 | 10 | Ada token usage vs. FacetLang as a 2–5× lower-token LLM alternative. |
 | **567** | `claude_web` | 2026-09-17 | 4 | **Post-spec functional programming:** `map`/`filter`/`reject`/`compact`/`fold`/`reduce`, guaranteed fusion, `for...fold`, `for...yield`, eager default + explicit `lazy`/`collect`, `unfold`/stackless generators, best-effort + opt-in `tail`. |
 | **573** | `claude_web` | 2026-09-20 → 09-21 | 17 | **Post-spec versioning & LSP:** `facetver` per-file directive, first-class `v`-prefix PEP-440 + natural-sort version type, LSP recovery & inlay-hint architecture. |
+
+---
+
+## Part 0: Pre-Facet Genesis — Setting the Parameters Before the Name (`T213` & `T289`)
+
+Before the name **Facet** was coined on May 25, 2026 (`Thread 267`), David established the exact problem statement and founding parameters across two direct predecessor threads (building on 2025–early 2026 explorations of ORO/C3 scoped memory [`T2416`, `T2976`], Zig/Odin/Ada/HolyC [`T2977`, `T2248`, `T2355`, `T1451`], and the newLISP module paper [`T125`]):
+
+1. **The 12-Wart C Audit & Why D Wasn't Enough (`[Thread 213, seq 0–5, 2026-03-29]`):**
+   - David kicked off by cataloging C's core defects (UB weaponization, deep pointer syntax / spiral rule, `++`/`--` prefix-vs-postfix sequencing), expanded into a 12-item checklist (adding textual preprocessor, implicit declarations, array-pointer decay, NUL-terminated strings, default `switch` fallthrough, `-1 > 1u` integer promotions, non-distinct `typedef`, sequence points, and `volatile` concurrency misuse).
+   - Tested **D** against the list: D cleanly solved ~10 of 12 (left-to-right types, fat slices, CTFE/`static if`, `goto case` fallthrough, defined evaluation order, `shared`), **but failed on mandatory GC** (disqualifying hard-real-time/embedded/OS work) and C++-class template error diagnostics.
+2. **Setting Facet's Founding Charter (`[Thread 289, seq 0–15, 2026-05-17]` — 8 days before Thread 267):**
+   - **No backward-compatibility shackles; transparent CPU/GPU assembly interop** with target/platform awareness built into compilation (`seq 0`) `[SETTLED]`.
+   - **Zero UB + exact queryable & specifiable memory, disk, and wire layout** (`seq 0`) `[SETTLED]`.
+   - **Founding type-system diagnosis:** C types conflate *abstract meaning* with *physical memory/disk/wire representation* (`seq 0`) — picked up directly as the opening premise of Thread 267 eight days later `[SETTLED]`.
+   - **Non-opaque function pointers with explicit calling conventions:** real addresses, enabling a 10–50 line newLISP FFI callback shim with no `libffi` (`seq 0`) `[SETTLED]`.
+   - **Ban `<>` for generics** on aesthetic and parsing grounds (`seq 7`) `[SETTLED]`.
+   - **Eliminate C's textual preprocessor** in favor of Lisp-macro-like / compile-time mechanisms (`seq 7`) `[SETTLED]`.
+   - **Reject function coloring** (avoiding async/sync ecosystem fragmentation, `seq 7`) `[SETTLED]`.
+   - **Reject forced monadic / capability-threading discipline** (`seq 10, 12`): David explicitly rejected both Haskell `IO` and Zig 0.16's mandatory `Io` parameter threading (*"io taints everything it touches. in the camp that I always want the freedom to cheat by reading a global"*) → **a language should let you choose your own discipline rather than impose one** `[SETTLED]` `[NOT IN SPEC]`.
+   - **The Lost Founding Principle — "Debuggable, Not Preventive" (`seq 14–15`) `[SETTLED in principle; concrete primitives PRESENTED / UNCONFIRMED]` `[NOT IN SPEC]`:**
+     - David (`seq 14`): *"sometimes you want action at a distance. just not spooky. so.... everything a function uses should have a debug tool the language should make it easy to see all incoming edges of the graph from everywhere in the codebase so you have an idea where to look for the bug. or the source of the 'spooky action'. **make it debugable, don't prevent it.**"*
+     - **Principle of Least Astonishment Given Full Authority** (vs. Principle of Least Authority): instead of forbidding ambient/global state, persist the call-graph, data-flow, and effect-graph that the compiler already builds, and expose them as first-class compiler/IDE/reflection queries (`seq 15`):
+       - `@callers(foo)` / `@callees(foo)` (or `intrinsic.callers` / `intrinsic.callees`) — transitive call graph.
+       - `@readers(global_x)` / `@writers(global_x)` — every read/mutation of a global across the codebase.
+       - `@effects(foo)` — full transitive effect closure (I/O, allocation, syscalls, shared-state writes).
+       - **Warn-not-forbid annotations** — surface hidden dependencies at call sites in IDE/compiler without blocking compilation.
+       - **Persistent incremental on-disk graph index** shared by compiler, IDE, debugger, REPL, and program reflection (SLIME `who-calls`/`who-sets` + Smalltalk senders/implementors + time-travel `rr` integration).
 
 ---
 
@@ -146,7 +189,7 @@
 |---|---|---|---|---|
 | **`where` Refinements & Violation Law** | `type Pct is u8 nowrap where self in 0..100 else clamp` (`else exit`, `else fix(self)`, `try raw as Pct` → `Pct \| RangeError`, checked-once-then-trusted elision). Also floated: named composable predicates (`where (even and positive) or sentinel`), literal fallback (`else 100`), `never` bottom type. | Core `[SETTLED]`; named preds / `else 100` / `never` `[PRESENTED / UNCONFIRMED]` | Core yes; extras `[NOT IN SPEC]` | `[T267, seq 18–24]` |
 | **Four Aggregates + Plan 9 Anonymous Fields** | `struct` (with **Plan 9 anonymous structs & unions** scope promotion), `union` (first-class, **NOT** deprecated), `enum`, and **`tunion`** (`tunion Result(T, E) { Ok(T), Err(E) }`). Plan 9 extras: pointer-to-outer promotion `lock(node)`, typedef access `p.Point`, `extern register`. | 4 aggregates + anon fields `[SETTLED]`; Plan 9 extras & generic `struct Pair(A, B)` `[PRESENTED / UNCONFIRMED]` | `report-v3` §3.4; `[NOT IN SPEC]` in `grammar`/`state` | `[T267, seq 241–244, 261–266]`, `[T515, seq 3]` |
-| **Layout-Explicit `sum ... : layout` DSL** | Bit-level tag location, pointer-tag niches, NaN-boxing, sentinel tags: `sum Packet : layout { tag at bit 0..2 in header : u3; Ack when tag == 0 : ... }` — verified by compiler. | `[PRESENTED / UNCONFIRMED]` | `[NOT IN SPEC]` (stayed in chat!) | `[T267, seq 7–8, 109]` |
+| **Layout-Explicit `sum ... : layout` DSL & Early-C Disciplined Overlays** | **Settled 2026-12-10:** `tunion` must let programmers do everything the **earliest C versions (V4–V6 K&R C, pre-V7 `union` & pre-strict-aliasing)** allowed in an undisciplined way — *with full layout control and zero UB*: (1) shared-prefix / common-header field overlays (what V6 did via flat global struct-member namespaces like `p->common`), (2) arbitrary bit/byte-level tag placement, pointer-tag niches, NaN-boxing, and sentinel discriminants (`sum Packet : layout { tag at bit 0..2 in header : u3; Ack when tag == 0 : ... }`), (3) raw-memory / register / word-part overlays (V6's `0177770->r`, `p->integ`/`lobyte`/`hibyte`) via pinned views + `bitN` + `be`/`le`/`pdp`/`bytes(...)`, and (4) in-place variant reinterpretation without copying. | Requirement `[SETTLED 2026-12-10]`; exact `layout { ... }` DSL syntax `[PRESENTED / UNCONFIRMED]` | DSL `[NOT IN SPEC]` (stayed in chat; now tracked in `ROADMAP.md`) | `[T267, seq 7–8, 109]`, `[2026-12-10 ruling]` |
 | **`match` + Fixed `switch` (2×2 Symmetry)** | `enum`/`switch` (**no implicit fall-through**, explicit `continue` to fall through) vs `tunion`/`match` (variant/literal/range/nested/struct patterns, guards `if`, or-patterns, `if match`/`while match`, hard exhaustiveness error, `_` & reachability warnings). Deferred: slice patterns, `@` sub-bindings, custom `~=`. | Core `[SETTLED]`; deferred patterns `[PRESENTED / UNCONFIRMED]` | `report-v3` §3.4; `[NOT IN SPEC]` in `grammar`/`state` | `[T267, seq 245–260]` |
 | **Blocks as Lisp `progn` Expressions** | `{ a; b; c }` and `{ a; b; c; }` BOTH yield `c` (rejects Rust's trailing-semicolon-yields-unit rule). GNU `({ ... })` falls out naturally. | `[SETTLED]` | `report-v3` §4.13; `[NOT IN SPEC]` in `grammar`/`state` | `[T267, seq 281–286]` |
 | **Brace Ambiguity & `(T){ ... }` Constructors** | `if match Some(x) := Packet{v: 1} { ... }` collides with body `{`. Recommended fix: C compound-literal `(T){ ... }` for construction, `T { ... }` for patterns. | `[PRESENTED / UNCONFIRMED]` | Standalone note (`facet-brace-ambiguity-note.md`), `[NOT IN SPEC]` in `report-v3` | `[T1918, seq 323–341]` |
@@ -271,7 +314,7 @@ A compact list of ideas presented across the chronicle that were **not explicitl
 3. **Linkable Fexpr `eval(term, env_record)` (`T423`)** — 3-point mode axis (`value`/`@T`/`operand<T>`), plus immutable-at-capture vs. live-aliasing env record.
 4. **Reentrancy & SMP Suite (`T267 seq 269–270`)** — `Send`/`Share`, `atomic u32 relaxed|acquire|seq_cst`, 5th `sync` axis (`local|shared|atomic|mmio`), `signal_safe`/`interrupt_safe`/`fork_safe`, cross-thread views, structured concurrency, reentrancy-by-declaration.
 5. **Capacity-Derived Mobility (`pinned`/`movable`) + Dargent Container Layout Overrides** (`[..16]u8 layout { len at 0: u4; data at 4 }`) (`T267 seq 19–24`).
-6. **Layout-Explicit `sum ... : layout` DSL** (bit-level tag placement, pointer-tag niches, NaN-boxing, sentinels) (`T267 seq 7–8`).
+6. **Layout-Explicit `tunion` / `sum ... : layout` Syntax (`T267 seq 7–8` + 2026-12-10 ruling)** — Finalize the exact surface syntax for bit-level tag placement, shared-prefix overlays, pointer-tag niches, NaN-boxing, sentinel tags, and in-place overlays that recover earliest-C (V4–V6) overlay power with full discipline.
 7. **Curly Aspect Blocks Escape Hatch** (`u16 { order = big, align = 4, on_overflow = saturate, range = 0..1000 }`) (`T267 seq 18–19`).
 8. **Named Composable Predicates** (`where (even and positive) or sentinel`), **literal fallback (`else 100`)**, and **`never` bottom type** (`T267 seq 21–24`).
 9. **MMIO as Pinned Views** (no `asm`, no `volatile` UB) (`T267 seq 40, 43`).
@@ -283,6 +326,7 @@ A compact list of ideas presented across the chronicle that were **not explicitl
 15. **Combinator & Loop Follow-Ups (`T567 seq 3`, `T267`, `T1918`)** — `filter`/`reject`+`select`(index) vs. `select`/`reject`+`gather`/`pick`; opt-in `tail` guarantee; stackless `unfold` generators; `lazy` + `collect`; `for ... yield` (Cartesian vs. `zip`); `foreach (x in xs)`; four-slot `for {init} {test} {iter} {body}`; brace-ambiguity `(T){ ... }` fix.
 16. **Version Type & `facetver` Details (`T573`)** — ordered scalar outside vs. inside tower; hybrid phase table (`dev`/`a`/`b`/`rc`/`unknown`/`release`/`post`); ban `rc01` leading zeros & `+build` in `facetver`; `major.minor` grammar vs. `abi` epoch.
 17. **Precedence & Operator Edge Cases** — shift right-assoc like `^`? (`T1918 seq 255`); implicit truthiness `if x` vs. explicit `if x <> 0` (`T267 seq 175`); mixed-direction comparison chain lint (`a < b > c`); `view` adjective vs. implicit `as` discipline & `@T` unification (`T267 seq 158, 262`); **The Bracketizer** C-corpus validator (`T267 seq 57–65`).
+18. **"Debuggable, Not Preventive" Codebase Graph Queries (`T289 seq 14–15`)** — First-class compiler/IDE/reflection queries (`intrinsic.callers`/`callees`/`readers`/`writers`/`effects`), warn-not-forbid global-usage annotations, and persistent incremental codebase graph index (Principle of Least Astonishment Given Full Authority).
 
 ---
 
