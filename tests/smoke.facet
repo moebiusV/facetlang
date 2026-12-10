@@ -45,10 +45,10 @@ pub define parse_packet(raw []u8, limit usize) ParseResult {
         tmp + 1
     };
 
-    // References (@ address-of, ! dereference) and casts
+    // References (@ address-of, prefix ! dereference) and casts
     let ptr *u32 := @acc;
-    let val u32 := ptr! as u32;
-    let deref_eq bool := ptr! = 7;
+    let val u32 := (!ptr) as u32;
+    let deref_eq bool := !ptr = 7;
 
     // Loops
     var i usize := 0;

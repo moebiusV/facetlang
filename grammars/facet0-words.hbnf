@@ -73,8 +73,11 @@ character-constant = SQUOTE 1*char-body SQUOTE
 str-body       = ~( DQUOTE | BS | LF ) | BS ( LF | ~LF )
 string-literal = DQUOTE *str-body DQUOTE
 
-; --- Postfix dereference token (rejects adjacent '!=' while allowing 'ptr! = 0') ---
+; --- Prefix dereference token (rejects adjacent '!=' while allowing '!ptr') ---
 deref-op = "!" !"="
+
+; --- Equality token (rejects adjacent V6 '=op' forms like '=-' while allowing 'a = -4') ---
+eq-op = "=" !( "-" | "+" | "*" | "/" | "%" | "&" | "|" | "^" | "<" | ">" | "=" )
 
 ; --- Unicode operator aliases (Unicode codepoints for portable C/Rust/Zig/Ada codegen) ---
 u-not    = 0x00AC              ; ¬ (U+00AC)

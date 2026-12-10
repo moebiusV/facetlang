@@ -80,7 +80,8 @@ for bad in \
     'fn f() { let x := a != b; }' \
     'fn f() { let x := a && b; }' \
     'fn f() { let x := a || b; }' \
-    'fn f() { let x := a ? b : c; }'
+    'fn f() { let x := a ? b : c; }' \
+    'fn f() { let x := 1; x =- 4; }'
 do
     printf '%s\n' "$bad" > "$out/bad.facet"
     if "$out/driver" "$out/bad.facet" >/dev/null 2>&1; then

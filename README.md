@@ -22,6 +22,7 @@ Where the Facet specification is silent, standard C semantics win; where the Fac
 
 - [`ROADMAP.md`](ROADMAP.md) — phased plan from spec & HBNF grammar through HBNF Tier-2 lowering and the LLVM backend.
 - [`spec/`](spec/) — the normative specification documents and design notes:
+  - [`spec/facet-chronicle-log.md`](spec/facet-chronicle-log.md) — complete May–September 2026 chronicle design log (full precedence ladder provenance, lost §13 linkage, post-spec subsystems, unclaimed proposals, and spec errata).
   - [`spec/facet-rulings-handoff.md`](spec/facet-rulings-handoff.md) — settled operator and precedence rulings (supersedes v3 where they differ).
   - [`spec/facet-design-report-v3.md`](spec/facet-design-report-v3.md) — full language design report (revision 3).
   - [`spec/facet-grammar.md`](spec/facet-grammar.md) — implementor's EBNF handoff and open questions.

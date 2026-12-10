@@ -115,17 +115,19 @@ postfix-expr     = primary-expr *postfix-op
 postfix-op       = "[" expression "]"
                  / "(" [ arg-list ] ")"
                  / "." identifier
-                 / deref-op
                  / "as" type-spec
                  / "++"
                  / "--"
 arg-list         = simple-assign-expr *( "," simple-assign-expr )
 
-; Tier 1: Tight unary (all unaries bind tighter than '^' and '<<'/'>>', §5)
+; Tier 1: Tight unary (all unaries bind tighter than '^' and '<<'/'>>', §5; prefix '!r' per T267 seq 291)
 unary-expr       = unary-op unary-expr
                  | "sizeof" "(" type-spec ")"
                  | postfix-expr
-unary-op         = one of ( "~" "not" "@" "-" "+" )
+unary-op         = ( "++" | "+" )
+                 / ( "--" | "-" )
+                 / one of ( "~" "not" "@" )
+                 / deref-op
                  / u-not
 
 ; Tier 2: Exponentiation (right-associative, §2)
@@ -154,8 +156,8 @@ range-expr       = bor-expr [ ( "..." / ".." ) bor-expr ]
 
 ; Tier 10: Chainable comparison ('=' equality, '<>'/'≠' not-equal, §1, §3, §4)
 cmp-expr         = range-expr *( cmp-op range-expr )
-cmp-op           = one of ( "<=" ">=" "<>" "<" ">" "=" "in" )
-                 / u-le / u-ge / u-ne
+cmp-op           = one of ( "<=" ">=" "<>" "<" ">" "in" )
+                 / eq-op / u-le / u-ge / u-ne
 
 ; Tier 11–13: Keyword logic 'and' > 'xor' > 'or' (§10)
 land-expr        = cmp-expr *( "and" cmp-expr )
