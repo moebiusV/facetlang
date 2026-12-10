@@ -44,6 +44,19 @@ Two C4 upgrades go beyond F#:
 - **Rational dimension exponents:** `sqrt(area) = length` works directly in the type system instead of restricting exponents to integers.
 - **Scale kept in the type:** While dimensions erase, scale factors (`cm` = dimension `length` with scale `10^-2`) remain in the type, reusing the decimal fixed-point rescale machinery and surfacing cleanly in `--show-resolved`. Pure dimensionless cancellations pass straight into `sin`, `log`, and `exp`.
 
+```c
+// C: typedef int meters; typedef int seconds; catches ZERO unit errors!
+typedef double meters;
+typedef double seconds;
+meters bad = dist + elapsed;   // compiles silently -> Mars Climate Orbiter bug!
+```
+```c4
+// C4: dimensions checked at compile time and erased to raw f64 instructions at runtime
+let v f64 m/s := dist / elapsed;       // OK: m / s
+let d f64 m   := v * dt;               // OK: (m/s) * s cancels to m
+let err       := dist + elapsed;       // COMPILE ERROR: cannot add m and s!
+```
+
 ## {{s:id08004}}
 
 Complex numbers, quaternions, octonions, polynomials, vectors, and matrices unify under a single parameterized construct: **shape + product rule + element type drawn from the tower**:

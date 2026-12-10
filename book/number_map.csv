@@ -20,15 +20,17 @@ id03005,section,Adjective Juxtaposition and Curly Aspect Escape Hatches,,,arabic
 id03006,section,Distinct Nominal Types and the Strict Triad,,,arabic,6,§3.6,id00300
 id00400,chapter,The Crown Jewel: The Operator Precedence Ladder,Chapter,Chapter,arabic,4,Chapter 4,
 id04001,section,Fifty Years of Bitwise Confusion and Unix Compiler Forensics,,,arabic,1,§4.1,id00400
-id04002,section,The Fifteen-Tier Monotonic Ladder,,,arabic,2,§4.2,id00400
-id04003,section,Pascal's Gradient Finished and the Bitwise Paradox Dissolved,,,arabic,3,§4.3,id00400
-id04004,section,Repeating Boolean-Ring Algebra and the Visual Wall,,,arabic,4,§4.4,id00400
-id04005,section,Reclaiming Caret for Exponentiation and Typed Lowering,,,arabic,5,§4.5,id00400
-id04006,section,Shifts at the Exponent Tier and the Negative-Shift Caveat,,,arabic,6,§4.6,id00400
-id04007,section,Tight Unary Minus: The Excel and Trit Ruling,,,arabic,7,§4.7,id00400
-id04008,section,Four-Pillar Hardware Honesty,,,arabic,8,§4.8,id00400
-id04009,section,Chainable Comparisons and Assignment Mini-Folds,,,arabic,9,§4.9,id00400
-id04010,section,External Validation: PARI/GP and The Bracketizer,,,arabic,10,§4.10,id00400
+id04002,section,The High-School BEDMAS Rule: From BEDMAS to BERLDMAS,,,arabic,2,§4.2,id00400
+id04003,section,The Fifteen-Tier Monotonic Ladder,,,arabic,3,§4.3,id00400
+id04004,section,Pascal's Gradient Finished and the Bitwise Paradox Dissolved,,,arabic,4,§4.4,id00400
+id04005,section,Repeating Boolean-Ring Algebra and the Visual Wall,,,arabic,5,§4.5,id00400
+id04006,section,Reclaiming Caret for Exponentiation and Typed Lowering,,,arabic,6,§4.6,id00400
+id04007,section,Shifts at the Exponent Tier and the Negative-Shift Caveat,,,arabic,7,§4.7,id00400
+id04008,section,Tight Unary Minus: The Excel and Trit Ruling,,,arabic,8,§4.8,id00400
+id04009,section,Four-Pillar Hardware Honesty and No Silent Grouping,,,arabic,9,§4.9,id00400
+id04010,section,Chainable Comparisons and Assignment Mini-Folds,,,arabic,10,§4.10,id00400
+id04011,section,Worked Examples: How Bad It Looks Any Other Way,,,arabic,11,§4.11,id00400
+id04012,section,External Validation: PARI/GP and The Bracketizer,,,arabic,12,§4.12,id00400
 id00500,chapter,Syntax Niceties That Pay Rent,Chapter,Chapter,arabic,5,Chapter 5,
 id05001,section,"Splitting Definition, Equality, and Assignment",,,arabic,1,§5.1,id00500
 id05002,section,"Inequality, Inclusive Ranges, and Membership",,,arabic,2,§5.2,id00500

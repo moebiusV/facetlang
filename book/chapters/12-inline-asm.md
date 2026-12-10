@@ -6,7 +6,18 @@
 
 Every systems programmer who has written GCC extended inline assembly (`__asm__ volatile ("..." : "=r"(out) : "r"(in), "m"(*ptr) : "rax", "rdx", "memory")`) knows the misery of C's representation floor. You write instructions inside quoted string literals that the compiler cannot parse, cannot format, and cannot understand. Then you hand-maintain a cryptic constraint string telling the compiler which registers you clobbered. Forget one register or one `"memory"` barrier, and the program passes every debug test and corrupts state under `-O2`.
 
-GCC had to build a brick wall around `asm` because C's compiler treated assembly as an opaque text paste. In Chapter 11, C4 already made the entire ABI transparent: exact struct layouts, byte offsets, register conventions, and callee effect signatures are first-class compiler data. Chapter 12 uses that exact same infrastructure to tear down the brick wall and build a **cooperative semantic assembler** right into the language.
+GCC had to build a brick wall around `asm` because C's compiler treated assembly as an opaque text paste. Compare reading the x86-64 timestamp counter in GCC vs. C4:
+
+```c
+// GCC C: quoted string black box + cryptic manual constraints; miss one clobber -> -O2 bug
+uint64_t cycle_count(void) {
+    uint32_t lo, hi;
+    __asm__ volatile ("rdtsc" : "=a"(lo), "=d"(hi) : : "cc");
+    return ((uint64_t)hi << 32) | lo;
+}
+```
+
+In Chapter 11, C4 already made the entire ABI transparent: exact struct layouts, byte offsets, register conventions, and callee effect signatures are first-class compiler data. Chapter 12 uses that exact same infrastructure to tear down the brick wall and build a **cooperative semantic assembler** right into the language.
 
 ## {{s:id12002}}
 

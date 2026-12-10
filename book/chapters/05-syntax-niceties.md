@@ -96,6 +96,27 @@ C's "declaration mirrors use" principle is the sole cause of the spiral rule (`i
 - **`()` is the sole call applicator** (`fp(x)`, never `(*fp)(x)`).
 - **A function type is `define(params) ret`** (the definition minus name and body).
 
+Compare declaring a callback pointer that takes an `i32` and returns a pointer to an array of 10 `i32`s, plus writing a generic `swap`:
+
+```c
+// C: the spiral rule + pointer dereference clutter at every call site
+int (*(*handler)(int))[10];
+int (*arr)[10] = (*handler)(42);
+```
+```c4
+// C4: left-to-right type; bare name is address; () is sole applicator
+let handler define(i32) *[10]i32 := get_handler();
+let arr *[10]i32 := handler(42);
+
+// newLISP-faithful call-site reference visibility (@ points at, auto-deref reads through)
+define swap(a, b @T) where T is pod {
+    let t T := a;
+    a := b;
+    b := t;
+}
+swap(@x, @y);   // call site visibly shows x and y are passed by reference
+```
+
 Because function types are written as types rather than mirrors of calls, the spiral rule never forms. Indirect calls gain type-precise forward-edge CFI automatically, and forging a function pointer from an integer requires an explicit, auditable view event.
 
 ## {{s:id05007}}

@@ -48,7 +48,17 @@ Three small rules keep linking simple and predictable:
 
 Because `.facet.iface` is a persisted, machine-readable build artifact rather than a transient compiler pass, four tools fall straight out of it:
 1. **C header emission:** The compiler generates `.h` headers for C consumers directly from `.facet.iface` (using `facet_*` prefixes to avoid POSIX `*_t` collisions, emitting `_Static_assert` checks on `sizeof` and `offsetof` for every struct, unit comments, and rescale/rounding C helpers).
-2. **`c4 explain fn foo`:** Queries the persisted artifact to print exact parameter registers, stack slots, `sret` buffers, callee-saved registers, frame offsets, explicit padding bytes, which psABI rule fired, DCE regions, and combinator fusion results.
+2. **`c4 explain fn foo`:** Queries the persisted artifact to print exact parameter registers, stack slots, `sret` buffers, callee-saved registers, frame offsets, explicit padding bytes, which psABI rule fired, DCE regions, and combinator fusion results:
+   ```text
+   $ c4 explain fn parse_packet
+   symbol:    parse_packet  (extern "C", SysV AMD64 psABI)
+   src-hash:  0x9a41e0c2   abi-hash: 0x3b77d410
+   params:    raw    ([]u8)  -> rdi (ptr), rsi (len)   [SysV 16-byte INTEGER pair]
+              limit  (usize) -> rdx
+   return:    ParseResult    -> sret hidden pointer in rcx (size 24B, align 8B, 2B pad @ +2)
+   clobbers:  rax rcx rdx rsi rdi r8-r11
+   dual-body: .text.facet.parse_packet (returns 24B in rax/rdx/r8; static callers only)
+   ```
 3. **`c4 abi-diff old new`:** Diffs two compiled binaries directly from first-class ABI metadata rather than guessing from stripped DWARF.
 4. **Inverse ABI-to-C4 tool and pluggable DWARF foreign-`.o` extractor:** Generates C4 declarations matching an unheadered C or Fortran/LAPACK library, feeding foreign object files into the exact same interface machinery.
 

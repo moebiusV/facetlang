@@ -29,15 +29,17 @@ s1:id03006  Distinct Nominal Types and the Strict Triad
 
 c:id00400  The Crown Jewel: The Operator Precedence Ladder
 s1:id04001  Fifty Years of Bitwise Confusion and Unix Compiler Forensics
-s1:id04002  The Fifteen-Tier Monotonic Ladder
-s1:id04003  Pascal's Gradient Finished and the Bitwise Paradox Dissolved
-s1:id04004  Repeating Boolean-Ring Algebra and the Visual Wall
-s1:id04005  Reclaiming Caret for Exponentiation and Typed Lowering
-s1:id04006  Shifts at the Exponent Tier and the Negative-Shift Caveat
-s1:id04007  Tight Unary Minus: The Excel and Trit Ruling
-s1:id04008  Four-Pillar Hardware Honesty
-s1:id04009  Chainable Comparisons and Assignment Mini-Folds
-s1:id04010  External Validation: PARI/GP and The Bracketizer
+s1:id04002  The High-School BEDMAS Rule: From BEDMAS to BERLDMAS
+s1:id04003  The Fifteen-Tier Monotonic Ladder
+s1:id04004  Pascal's Gradient Finished and the Bitwise Paradox Dissolved
+s1:id04005  Repeating Boolean-Ring Algebra and the Visual Wall
+s1:id04006  Reclaiming Caret for Exponentiation and Typed Lowering
+s1:id04007  Shifts at the Exponent Tier and the Negative-Shift Caveat
+s1:id04008  Tight Unary Minus: The Excel and Trit Ruling
+s1:id04009  Four-Pillar Hardware Honesty and No Silent Grouping
+s1:id04010  Chainable Comparisons and Assignment Mini-Folds
+s1:id04011  Worked Examples: How Bad It Looks Any Other Way
+s1:id04012  External Validation: PARI/GP and The Bracketizer
 
 c:id00500  Syntax Niceties That Pay Rent
 s1:id05001  Splitting Definition, Equality, and Assignment

@@ -42,7 +42,9 @@ Zero UB keeps raw addresses, manual memory, and bit-exact overlays intact while 
 
 ## {{s:id02005}}
 
-A programmer who knows C and can read ACM algorithm pseudocode should never have to unlearn basic notation:
+Anyone who has completed high school math already knows **BEDMAS** (Brackets, Exponents, Division and Multiplication, Addition and Subtraction). The principle of least astonishment says a programming language must never relitigate what every reader learned at age twelve. C4 keeps grade-school BEDMAS completely intact, seats bit-shifts right at the Exponent rung where power-of-two scaling belongs (**BERLDMAS**), and extends the exact same downward scaling gradient into bitwise logic, comparisons, and boolean keywords.
+
+Paired with ACM algorithm pseudocode parity (*pseudocode's notation with the representation restored*), a reader who knows high school math and C can read C4 expressions on sight without consulting a lookup table:
 - `=` tests equality; `:=` (or `←`) assigns.
 - `^` is exponentiation; `&|` (or `⊕`) is bitwise XOR.
 - `<>` (or `≠`) is not-equal.

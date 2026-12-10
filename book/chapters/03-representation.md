@@ -51,7 +51,23 @@ pub struct PacketHeader {
 }
 ```
 
-On an x86-64 host, reading `hdr.length` automatically emits the byte swap at the load boundary; on a big-endian host it compiles to a plain load. You cannot forget `ntohs()` because the byte order lives in the type.
+On an x86-64 host, reading `hdr.length` automatically emits the byte swap at the load boundary; on a big-endian host it compiles to a plain load. Compare the C code everyone writes by hand against C4:
+
+```c
+// C: byte order lives in a comment; forget one ntohs() and wire traffic silently corrupts
+struct packet_hdr {
+    uint8_t  version;
+    uint8_t  flags;
+    uint16_t length;   /* WARNING: network byte order! remember ntohs() everywhere! */
+};
+uint16_t n = ntohs(hdr->length);
+```
+```c4
+// C4: byte order is enforced by the type; forgetting to swap is impossible
+let n u16 := hdr.length;   // host-order load; byte-swap emitted automatically on LE hosts
+```
+
+You cannot forget `ntohs()` because the byte order lives in the type.
 
 ## {{s:id03004}}
 

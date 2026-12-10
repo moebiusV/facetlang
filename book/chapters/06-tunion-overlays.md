@@ -50,6 +50,29 @@ Four rules keep this both as expressive as V6 C and completely sound:
 3. **Tag-checked normal access:** Reading variant-specific fields requires `match`, making accidental wrong-face reads impossible.
 4. **Explicit zero-copy cross-face reinterpretation:** When you deliberately want to inspect the raw bits of a float, packet, or `tunion` without copying, you cross through an explicit linear `as` view (`val as u32 le view` or `val as bit32`).
 
+Compare the C99/C++ way of reading an IEEE float's bit pattern (or dispatching a packet header) against C4:
+
+```c
+// C / C++: pointer cast is strict-aliasing UB; union punning is UB in C++;
+// so you end up writing a memcpy ritual just to inspect four bytes!
+uint32_t bits;
+memcpy(&bits, &val, sizeof(bits));
+
+// C manual tagged union: nothing stops reading msg.u.data when msg.kind == MSG_ACK!
+struct msg { enum msg_kind kind; union { uint16_t ack; struct data_s data; } u; };
+```
+```c4
+// C4: zero-copy checked linear view (zero UB, compiles to a single register move)
+let bits u32 := val as u32;
+
+// C4: layout-explicit tunion checks the tag at compile time with zero extra tag bytes
+match frame {
+    Ack(seq)          => handle_ack(frame.version, seq),
+    Data { seq, body } => handle_data(frame.version, seq, body),
+    Nak(seq)          => retry_from(seq)
+}
+```
+
 ## {{s:id06004}}
 
 C invented strict aliasing so optimizers could assume a `float*` and an `int*` never pointed to the same memory, then broke decades of real systems code that cast byte buffers to typed headers.
