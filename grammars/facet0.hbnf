@@ -26,11 +26,19 @@ return-type      = "(" type-spec *( "," type-spec ) ")" / type-spec
 
 type-def         = "type" identifier "is" type-spec [ "where" expression ] ";"
 
-struct-def       = ( "struct" / "union" ) identifier "{" *field-decl "}"
+struct-def       = ( "struct" / "union" ) identifier "{" *struct-member "}"
+struct-member    = anon-member | field-decl
+anon-member      = ( "struct" / "union" ) identifier ";"
 field-decl       = identifier type-spec [ ":" expression ] ";"
 
-tunion-def       = "tunion" identifier "{" *variant-decl "}"
-variant-decl     = identifier [ "(" type-spec *( "," type-spec ) ")" / "{" *field-decl "}" ] ";"
+; Disciplined early-C overlays: optional 'layout', shared/anonymous headers,
+; explicit bit/byte tag placement, niche discriminants, and variant clauses.
+tunion-def       = "tunion" identifier [ "(" identifier *( "," identifier ) ")" ] [ "layout" ] "{" *tunion-member "}"
+tunion-member    = anon-member
+                 | tag-decl
+                 | variant-decl
+tag-decl         = "tag" "at" ( "bit" / "byte" ) range-expr [ "in" identifier ] ":" type-spec ";"
+variant-decl     = identifier [ "when" expression ] [ "(" type-spec *( "," type-spec ) ")" / "{" *struct-member "}" ] ";"
 
 enum-def         = "enum" identifier "{" [ enumerator *( "," enumerator ) [ "," ] ] "}"
 enumerator       = identifier [ ":=" simple-assign-expr ]

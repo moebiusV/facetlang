@@ -15,6 +15,24 @@ pub tunion ParseResult {
     Err(u32);
 }
 
+// Disciplined early-C overlay: shared anonymous header + explicit bit-level tag layout
+pub tunion WireFrame layout {
+    struct PacketHeader;
+    tag at bit 0..2 in flags : u8;
+    Ack when tag = 0 (u16 be);
+    Data when tag = 1 {
+        seq u16 be;
+        body []u8;
+    };
+    Nak when tag = 3 (u16 be);
+}
+
+// Plain union quarantined for C-ABI interop (defined raw-bit reinterpretation)
+union FloatBits {
+    f f32;
+    u u32;
+}
+
 enum Color {
     Red := 1,
     Green := 2,

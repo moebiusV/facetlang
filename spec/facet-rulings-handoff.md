@@ -25,7 +25,8 @@ From tightest to loosest:
 
 | tier | operators | notes |
 |---|---|---|
-| unary | `~` `not` `@` `!` `-` `+` | **all** unaries bind tight, incl. `-`/`+` (§5) |
+| postfix | `f(...)` `a[...]` `.field` `x++` `x--` | `++`/`--` reinstated (`T267 seq 277–278`); `?` reserved (§6) |
+| unary | `~` `not` `@` `!` `-` `+` `++x` `--x` | **all** unaries bind tight, incl. `-`/`+` (§5); **prefix `!x`** (§9) |
 | exponent | `^` | right-associative, `a^b^c` = `a^(b^c)` |
 | shift | `<<` `>>` | sits at the exponent tier, above multiply |
 | multiply | `*` `/` `%` | |
@@ -181,9 +182,10 @@ future revision renumbers sections.*
 
 ## 9. References: `@` and `!`
 
-- `@x` is **address-of** (C's `&`, which is taken by bitwise-and).
-- `x!` is **dereference** (C's `*`, which is taken by multiply).
+- `@x` is **address-of** (C's `&`, which is taken by bitwise-and; Pascal/Delphi precedent).
+- `!x` is **prefix dereference** (C's `*`, which is taken by multiply; explicitly confirmed prefix `!r`, not postfix `r!`, in `Thread 267 seq 291–292` to match C's `*r` and avoid Swift's postfix force-unwrap).
 - `!` is free for dereference because logical negation is the keyword `not`.
+- Note on FORTH: FORTH uses `@` for fetch and `!` for store — Facet's `@`/`!` are intentionally inverted from FORTH (`Thread 267 seq 154–158`).
 
 `!` is rarely written in practice — references auto-deref on use — it exists for
 when the pointee must be named explicitly.
@@ -200,6 +202,37 @@ combiner, loosest). `and`/`or` short-circuit; `xor` cannot.
 
 ---
 
+## 11. `tunion` layout, shared headers & disciplined early-C overlays
+
+Facet's `tunion` (paired with explicit §5 views) must recover everything the
+earliest C versions (V4–V6, before strict aliasing) allowed in an undisciplined
+way — **keeping the overlay power while eliminating the warts**:
+
+1. **Optional `layout` clause on `tunion`** (reviving `Thread 267 seq 7–8`):
+   place the discriminant at an explicit bit or byte offset (`tag at bit 0..2`,
+   `tag at byte 3`), bind explicit discriminant values (`when tag = 0`), or use
+   niche encodings (pointer low bits, NaN-boxing, sentinels). The compiler
+   verifies bit widths, alignment, non-overlap, and niche soundness — zero
+   hidden compiler tag byte when mapping wire packets, disk blocks, or hardware
+   registers.
+2. **Shared / common-prefix fields on `tunion`:** declare common header fields
+   (or a Plan 9 anonymous `struct Header;`) directly on the `tunion`, readable
+   at the top level (`pkt.version`) without matching every variant — scoped and
+   offset-verified, never V6's flat global struct-member namespace.
+3. **Disciplined zero-copy cross-face reinterpretation:** ordinary variant access
+   remains tag-checked via `match` (no silent wrong-face reads). Deliberate
+   bit-punning across faces goes through an explicit, linear `as` view
+   (`val as u32 le view` or `val as bit32`), which is checked for bit-width and
+   endianness, suspends the prior view for the block, and has **zero
+   strict-aliasing UB**.
+4. **Plain `union` quarantined for C-ABI interop:** untagged `union` stays in
+   the language strictly for C-ABI interop and untracked external layouts, with
+   **defined raw-bit reinterpretation semantics** (writing member `a` and
+   reading member `b` is defined bit-level access as in earliest C / C99, never
+   C++-style active-member UB).
+
+---
+
 ## Open questions to put to the designer
 
 1. **Does `:=` yielding a value reopen the `if (x = 5)` bug class** that
@@ -209,8 +242,7 @@ combiner, loosest). `and`/`or` short-circuit; `xor` cannot.
    C footgun" (report §4.4 says yes).
 2. **`?` reserved** for `tunion` error-propagation — confirm the reservation
    stands, and whether it blocks any current use of the glyph.
-3. **The `@`/`!` reference/deref design thread is still not fully recovered**
-   from the original chat (the Forth `@`=fetch/`!`=store vs Wirth `@`=address-of
-   debate, and `swap(@a,@b)` / `core.`→`intrinsic.` rulings). It is most likely
-   in the "Load earlier messages" portion of the claude.ai chat, not in the
-   local archives.
+3. *(Resolved — 2026-12-10)* The `@`/`!` FORTH-inversion debate, `swap(@a, @b)`,
+   and `core.` → `intrinsic.` rulings were recovered in full from
+   `Thread 267 seq 147–158` and `Thread 515 seq 7` (see
+   [`facet-chronicle-log.md`](facet-chronicle-log.md)).
