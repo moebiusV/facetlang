@@ -19,7 +19,21 @@ type Weird is u32 where (even and positive) or sentinel;
 At every boundary where an unrefined integer enters a refined type, the compiler runs three steps in order:
 1. **Prove it statically** (for example, inside a dominating `if (raw in 0..100)` branch) and elide the runtime check completely.
 2. **Disprove it statically** (for example, assigning `150` to a `trap` percentage) and reject it at compile time.
-3. **Emit a single boundary check.** Once a value inhabits `Pct`, interior code trusts it and never rechecks it.
+3. **Emit a single boundary check.** Once a value inhabits `Pct`, interior code trusts it and never rechecks it:
+
+```c4
+pub define apply_discount(raw u8, price u64) u64 {
+    if (raw in 0..100) {
+        let pct Pct := raw;         // PROVED statically: runtime check ELIDED!
+        return price * (100 - pct) / 100;
+    }
+    // Outside the dominating branch: fallible coercion forces explicit handling
+    match (try raw as Pct) {
+        Pct(p)        => return price * (100 - p) / 100,
+        RangeError(_) => return price
+    }
+}
+```
 
 ## {{s:id07002}}
 
@@ -51,6 +65,19 @@ C's postfix `u8 buf[16]` splits the element type from its length and evaporates 
 - Unbounded containers (`[..]u8`, `[1..]u8`) are **`movable`** by default: the compiler forbids holding raw interior pointers across mutations (use indices or handles instead).
 - Both `pinned` and `movable` can be overridden explicitly (for instance, pinning a heap buffer so overflow fails cleanly instead of reallocating). Linked lists are simply collections of individually allocated `pinned` nodes: dynamic length, stable addresses.
 
+```c4
+// Pinned bounded buffer: never reallocates -> interior pointer stays valid!
+var small [..16]u8 := {};
+let p0 @u8 := @small[0];
+small.push(0x42);             // OK: `small` is pinned
+use(!p0);
+
+// Movable heap buffer: iterator invalidation caught at COMPILE TIME!
+var vec [..]u8 in heap := {};
+let vp @u8 := @vec[0];
+vec.push(0x42);               // COMPILE ERROR: `vec` is movable while `vp` borrows it!
+```
+
 ## {{s:id07004}}
 
 Dynamic storage always names its allocator right in the type: `in heap`, `in static`, or `in arena(a)`. Nothing hides an allocation behind an ordinary-looking value.
@@ -76,3 +103,12 @@ Three finishing touches eliminate routine Unicode errors:
 - **`codepoint`** is a 32-bit Unicode scalar value.
 - **`len` vs. `cnt`:** `.len` is always the exact **byte** count (`"café".len = 5`); `.cnt` is always the **unit/scalar** count (`"café".cnt = 4`).
 - ASCII literals coerce freely to UTF-8; narrowing UTF-8 back to ASCII is a checked coercion obeying the Violation Law. String escapes follow JavaScript's clean set (`\n \t \r \\ \" \0 \xHH \uHHHH \u{1..6 hex}`).
+
+```c4
+let lit    str              := "caf\u{00E9}";       // [5]byte utf8 in static
+let view   Text             := lit;                 // zero-copy ptr+len slice
+var scratch [..32]byte utf8 := "boot ok";           // stack buffer; checked at comptime
+var owned  String           := "ready";             // allocates explicitly (`in heap`)
+
+// lit.len = 5 (bytes), lit.cnt = 4 (Unicode scalars)
+```

@@ -48,6 +48,20 @@ Fortran, COBOL, Ada, and Dennis Ritchie's PDP-11 compiler each beat modern C on 
 - **Cross-module `aliased`:** Following Ada, taking `@x` on a local requires declaring it `aliased`, giving every non-escaping local free register promotion and SROA.
 - **Fixed-trip-count loops, Ada RM 11.6 check-reordering permission, and address representation clauses.**
 
+```c4
+// LAPACK-compatible matrix multiply: stride (LDA) distinct from extent,
+// verified `pure`, `in`/`inout` modes, and disjoint slices persisted in `.facet.iface`!
+pub pure define dgemm_kernel(
+    in    alpha f64,
+    in    a     matrix[m, k](f64) col_major stride(lda),
+    in    b     matrix[k, n](f64) col_major stride(ldb),
+    in    beta  f64,
+    inout c     matrix[m, n](f64) col_major stride(ldc)
+) where disjoint(a, b, c) {
+    ...
+}
+```
+
 ## §13.3
 
 C waited thirty-eight years for a memory model, leaving `errno`, `strtok`, `fork`+threads, and `volatile` as permanent reentrancy hazards. C4 addresses SMP concurrency cleanly from day one via **Axis 5 (`sync` / sharedness)**:
@@ -57,6 +71,24 @@ C waited thirty-eight years for a memory model, leaving `errno`, `strtok`, `fork
 4. **Cross-thread view exclusivity** extends Chapter 6's linear view suspension across threads.
 5. **Context-safety attributes and reentrancy-by-declaration:** Functions are reentrant by default unless their signature declares shared state; `signal_safe`, `interrupt_safe`, and `fork_safe` document and verify low-level handler safety.
 6. **Structured concurrency:** Scoped task groups require an explicit detach to outlive their lexical scope.
+
+```c4
+// Lock-free SPSC ring buffer: memory orderings live right on the types
+pub struct Ring(T, const N is usize) where T is Send {
+    head atomic usize acquire;
+    tail atomic usize release;
+    buf  [N]T;
+}
+
+pub signal_safe define ring_try_push(r @shared Ring(u64, 1024), v u64) bool {
+    let t usize := r.tail;
+    let next usize := (t + 1) & 1023;
+    if (next = r.head) { return false; }   // acquire load from r.head
+    r.buf[t] := v;
+    r.tail   := next;                      // release store to r.tail
+    return true;
+}
+```
 
 ## §13.4
 
@@ -68,6 +100,18 @@ Finally, C4 delivers on both halves of transparency: runtime reflection and whol
   - `intrinsic.readers(global)` and `intrinsic.writers(global)` for every access to ambient state anywhere in the program.
   - `intrinsic.effects(fn)` for the full transitive effect closure (I/O, allocation, syscalls, shared-state writes).
   - **Warn-not-forbid annotations** that surface ambient dependencies at call sites without rejecting compilation.
+
+```text
+$ c4 graph writers global_clock_offset
+  src/ntp.c4:142    ntp_slew_step()        [direct write, shared atomic]
+  src/boot.c4:38    init_timebase()        [direct write, boot-only]
+
+$ c4 graph effects parse_packet
+  alloc:   arena(pkt_arena)
+  globals: read(packet_stats)
+  syscalls: none
+  signal_safe: true
+```
 
 You keep full authority over the machine, and you can trace every single incoming edge of the graph in one query.
 

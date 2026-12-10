@@ -34,6 +34,13 @@ COBOL solved commercial and financial representation sixty years ago, then wrapp
 type Money is decimal(18, 2) round_half_even; // bankers' rounding
 type Tax   is decimal(18, 2) round_half_up;   // jurisdiction-mandated rounding
 type Exact is decimal(18, 2) trap;            // never silently lose a cent
+
+// COBOL OCCURS DEPENDING ON + 88-level condition names on a binary record:
+pub struct OrderBatch {
+    status   u8 where is_open := (self = 1), is_filled := (self = 2), is_cancel := (self = 3);
+    n_items  u16 be;
+    items    [n_items]Money;   // length tied to sibling field `n_items`!
+}
 ```
 
 ## {{s:id08003}}
@@ -72,4 +79,15 @@ matrix     = shape [n, m] product matmul
 
 Split-complex numbers, dual numbers (forward-mode automatic differentiation), and Clifford algebras fall out of the exact same construct for free.
 
-Crucially, every algebra carries **algebraic law flags** (`commutative`, `associative`, `alternative`, `has_inverse`, `ordered`). The optimizer consults each type's laws instead of global compiler flags, so it never illegally reorders quaternion products or reassociates octonions or IEEE floats. Division `/` is left undefined on non-commutative algebras (requiring explicit left/right inverse or a named matrix solve). Physical layout choices (`row_major`/`col_major`, `w,x,y,z` vs. `x,y,z,w`, SIMD-padded `vec3` with 3 logical components in 16 bytes) live cleanly on the layout axis.
+Crucially, every algebra carries **algebraic law flags** (`commutative`, `associative`, `alternative`, `has_inverse`, `ordered`). The optimizer consults each type's laws instead of global compiler flags, so it never illegally reorders quaternion products or reassociates octonions or IEEE floats. Division `/` is left undefined on non-commutative algebras (requiring explicit left/right inverse or a named matrix solve). Physical layout choices (`row_major`/`col_major`, `w,x,y,z` vs. `x,y,z,w`, SIMD-padded `vec3` with 3 logical components in 16 bytes) live cleanly on the layout axis:
+
+```c4
+// Quaternions: associative, NOT commutative -> optimizer preserves order, forbids q1 / q2
+let rot   quaternion(f32) := q_yaw * q_pitch * q_roll;
+let back  quaternion(f32) := rot * inv(q_roll);          // explicit right-inverse
+
+// Matrices: shape checked statically; row/col layout on Axis 2
+let a matrix[4, 3](f64) col_major := ...;
+let b matrix[3, 2](f64) col_major := ...;
+let c matrix[4, 2](f64) col_major := a * b;              // compiles to BLAS/SIMD kernel
+```

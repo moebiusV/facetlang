@@ -15,7 +15,20 @@ Whenever a named `const` governs an `if`, an `and`/`or` short-circuit, or a `mat
 - Zero static data or retained string literals emitted.
 - **Zero undefined linker symbol references** from the dead branch.
 
-Crucially, ordinary statement-level `if (DEBUG)` **still type-checks both branches**, which stops `DEBUG` and feature-flagged code from silently rotting behind `#ifdef` walls. And because embedded module interfaces (Chapter 11) carry and hash constant values, imported constants trigger guaranteed DCE across module boundaries too. `c4 explain` reports every eliminated region.
+Crucially, ordinary statement-level `if (DEBUG)` **still type-checks both branches**, which stops `DEBUG` and feature-flagged code from silently rotting behind `#ifdef` walls. And because embedded module interfaces (Chapter 11) carry and hash constant values, imported constants trigger guaranteed DCE across module boundaries too. `c4 explain` reports every eliminated region:
+
+```c4
+const DEBUG is false;
+
+pub define dispatch(pkt PacketHeader) {
+    if (DEBUG) {
+        // Always type-checked so it never rots, even when DEBUG is false!
+        // Guaranteed DCE: emits 0 bytes of code, 0 string literals, 0 linker refs at -O0.
+        trace_dump("dispatching packet", pkt.version, pkt.length);
+    }
+    process(pkt);
+}
+```
 
 ## {{s:id10002}}
 
@@ -25,7 +38,27 @@ Sometimes a dead branch genuinely references symbols or struct fields that do no
 - `compile_match` (compile-time type dispatch, replacing C11 `_Generic`)
 - `compile_for` and `compile_switch`
 
-Every `compile_` construct obeys the **parse-don't-resolve rule**: the unmatched branch is fully parsed (syntax errors are always caught immediately) but skipped during name resolution, emitting an informative note (*"condition not matched, block not checked at line N"*).
+Every `compile_` construct obeys the **parse-don't-resolve rule**: the unmatched branch is fully parsed (syntax errors are always caught immediately) but skipped during name resolution, emitting an informative note (*"condition not matched, block not checked at line N"*):
+
+```c4
+const target is intrinsic.config();
+
+// Declaration-scope conditional: dead branch is parsed, never name-resolved
+compile_when (target.os = .linux) {
+    pub define monotonic_ns() u64 { return linux_clock_gettime(); }
+} else {
+    pub define monotonic_ns() u64 { return bsd_clock_gettime(); }
+}
+
+// Compile-time type dispatch (clean replacement for C11 _Generic)
+define pow_typed(base T, exp T) T where T is numeric {
+    return compile_match (T) {
+        i32 | i64 => facet_powi(base, exp),
+        u32 | u64 => facet_powu(base, exp),
+        f32 | f64 => facet_powf(base, exp)
+    };
+}
+```
 
 In August 2026 (Thread 514), Project Facet also studied modal logic notation from Davies and Pfenning's *A Modal Analysis of Staged Computation*: **`□`** (U+25A1, S4 necessity: "true in all worlds," i.e. closed compile-time evaluation `□(fib 30)`, `□if`, `□when`) paired with its dual **`◇`** (U+25C7, S4 possibility: late-bound fexpr/operative, with `◈` and `⟦ ⟧` reserved if multi-stage nesting is ever added). Whether `□`/`◇` serve as Unicode aliases for `compile_` or replace the prefix outright is tracked in the Afterword's decision queue.
 
@@ -48,4 +81,22 @@ When we audited the entire Research Unix V7 kernel and userland (plus `pari.h`),
 
 For general **operatives / fexprs** (June 2026, Thread 423, drawing on LISP 1.5, John Shutt's Kernel/`$vau`, Nathan Braswell's Kraken online partial evaluator, and Ross Angle's Fexpress binding-time contracts), C4 avoids the false choice between banning dynamic operatives and turning the whole language into a slow interpreter.
 
-Parameter modes form one clean three-point axis: **evaluated `value`**, **`@T` reference**, and **unevaluated `operand<T>`**. Resolvable operatives compile via partial evaluation and binding-time contracts straight down to native machine instructions. Unresolvable dynamic operatives fall into a residual bucket handled by **`eval(term, env_record) -> value`**, where **`eval` is an ordinary library function linked in only when used** (zero bytes in binaries that never need it). Escaping operands carry an explicit first-class `env_record` with known layout (containing only referenced free variables), solving the classic upward-funarg problem with zero dynamic stack peeking.
+Parameter modes form one clean three-point axis: **evaluated `value`**, **`@T` reference**, and **unevaluated `operand<T>`**. Resolvable operatives compile via partial evaluation and binding-time contracts straight down to native machine instructions. Unresolvable dynamic operatives fall into a residual bucket handled by **`eval(term, env_record) -> value`**, where **`eval` is an ordinary library function linked in only when used** (zero bytes in binaries that never need it). Escaping operands carry an explicit first-class `env_record` with known layout (containing only referenced free variables), solving the classic upward-funarg problem with zero dynamic stack peeking:
+
+```c4
+// Special form: conditional argument + source-text capture (replaces C #define ASSERT)
+operative assert_eq(cond operand<bool>) {
+    if (not eval(cond)) {
+        panic("assertion failed: ", intrinsic.source(cond), " at ", intrinsic.src());
+    }
+}
+
+// Compile-time resolvable operative: compiles to straight machine branch, 0 eval linked!
+operative unless(cond bool, body operand<stmt>) {
+    if (not cond) { eval(body); }
+}
+
+// Dynamic operative: links `eval` only in binaries that actually invoke it
+let thunk := capture(env_record { limit, scale }, body_term);
+let res   := eval(thunk.term, thunk.env);
+```

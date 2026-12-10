@@ -77,6 +77,16 @@ match frame {
     Data { seq, body } => handle_data(frame.version, seq, body),
     Nak(seq)          => retry_from(seq)
 }
+
+// Pointer-tag niche: low 2 alignment bits store the tag inside a 64-bit aligned pointer!
+// Total size: exactly 8 bytes, zero hidden tag word.
+pub tunion TaggedPtr layout {
+    tag at bit 0..1 : u2;
+    Null  when tag = 0;
+    Int   when tag = 1 (i62);
+    Cons  when tag = 2 (*Cell align(4));
+    Sym   when tag = 3 (*Symbol align(4));
+}
 ```
 
 ## §6.4
@@ -98,7 +108,21 @@ let raw [4]u8 := read_wire_bytes();
 
 The view lattice classifies every transition statically: dominating refinements are free, layout-compatible reinterpretations are free and recorded, and bit-incompatible reinterpretations are compile errors. There is no strict-aliasing UB, no `-fno-strict-aliasing` flag, and no `memcpy` ritual just to read a big-endian port number out of a packet.
 
-The same mechanism fixes hardware I/O: **MMIO registers are modeled as pinned views (`mmio`) over fixed physical addresses** with declared width and byte order. Memory access ordering follows the pinning and MMIO rule directly, eliminating C's overloaded `volatile` roulette without dropping into inline assembly.
+The same mechanism fixes hardware I/O: **MMIO registers are modeled as pinned views (`mmio`) over fixed physical addresses** with declared width and byte order. Memory access ordering follows the pinning and MMIO rule directly, eliminating C's overloaded `volatile` roulette without dropping into inline assembly:
+
+```c4
+pub struct UartRegs {
+    data   u32 le mmio;     // offset 0x00: TX/RX FIFO
+    status u32 le mmio;     // offset 0x04: bit 0 = RX ready, bit 5 = TX full
+    ctrl   u32 le mmio;     // offset 0x08: enable & baud divisor
+}
+
+pub define uart_putc(base usize, ch u8) {
+    let uart @UartRegs pinned := base as @UartRegs mmio;
+    while (uart.status & (1 << 5) <> 0) { }   // ordered MMIO load, never hoisted!
+    uart.data := ch as u32;                   // ordered MMIO store, zero `volatile` UB
+}
+```
 
 ## §6.5
 
@@ -109,7 +133,29 @@ C4 keeps C's `switch` alongside `match` in a clean 2x2 pairing:
 | **`enum` / `switch`** | Scalars and enums | **Implicit fall-through disabled.** Every arm stops automatically; write explicit `continue` to fall through. |
 | **`tunion` / `match`** | Tagged sums, structs, values | Variant, literal, range (`0..9`), nested (`Ok(Some(x))`), struct (`Packet { version: 4, payload, .. }`), guards (`where`), or-patterns (`'a' \| 'e'`), `if match`, `while match`. |
 
-`match` enforces **compile-time exhaustiveness** as a hard error, warns when a wildcard `_` hides newly added named variants, and flags unreachable arms. Adding one variant to a `tunion` immediately surfaces every dispatch site across the codebase that must handle it.
+`match` enforces **compile-time exhaustiveness** as a hard error, warns when a wildcard `_` hides newly added named variants, and flags unreachable arms. Adding one variant to a `tunion` immediately surfaces every dispatch site across the codebase that must handle it:
+
+```c4
+// C-row `switch`: implicit fall-through disabled; explicit `continue` opts in
+switch (op_code) {
+    case 0x01:
+        log_deprecated();
+        continue;              // explicit fall-through into 0x02
+    case 0x02:
+        exec_read();           // stops automatically; no forgotten `break` bugs!
+    default:
+        exec_invalid();
+}
+
+// C4-row `match`: nested, range, struct, guard, and or-patterns
+match tok {
+    Digit(d) where d in 0..9   => push_digit(d),
+    Char('a' | 'e' | 'i')      => count_vowel(),
+    Packet { version: 4, .. }  => handle_v4(tok),
+    Ok(Some(val))              => return val,
+    Err(code)                  => return fail(code)
+}
+```
 
 <!-- web-nav-bot -->
 ---

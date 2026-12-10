@@ -36,7 +36,21 @@ Every combinator in C4 keeps one conventional name and one crisp meaning:
 - **`reduce(xs, op)`:** `op : (T, T) -> T` **must be declared associative**, licensing tree, SIMD, and parallel reduction. Without an identity element, `reduce` returns an option `tunion`; if `op` is a declared monoid (`0` for `+`, `1` for `*`), it returns a plain `T`. Because IEEE floating-point `+` is *not* associative, `reduce` on inexact types falls back to strict left-to-right order unless the programmer writes an explicit per-expression reassociation opt-in.
 - **Full standard family:** `zip`, `enumerate` (never arity-overloaded index arguments on `map`/`filter`), `scan`, `partition`, `take`, `drop`, `take_while`, `drop_while`, `find`, `position`, `flat_map`, `unfold`, `windows`, `chunks`, named-axis reduction (`sum(m, axis: rows)`), separate in-place vs. copying `sort`, `swap`, and specialized reducers with defined empty-input and unit rules (`sum`, `product`, `min`, `max`, `argmin`, `argmax`, `count`, `any`, `all`, `concat`).
 
-**Guaranteed Pipeline Fusion:** Like Scheme's tail-call promise, pure combinator pipelines (`map(filter(xs, p), f)`) are **guaranteed to fuse into a single pass with zero intermediate storage**, or emit a compile-time diagnostic. `c4 explain` reports either *"fused into one pass over xs"* or the exact rule that prevented fusion.
+**Guaranteed Pipeline Fusion:** Like Scheme's tail-call promise, pure combinator pipelines (`map(filter(xs, p), f)`) are **guaranteed to fuse into a single pass with zero intermediate storage**, or emit a compile-time diagnostic. `c4 explain` reports either *"fused into one pass over xs"* or the exact rule that prevented fusion:
+
+```c4
+// Fused into a single register loop: zero intermediate arrays, zero heap allocation!
+let total i64 := xs
+    |> reject(fn(x) => x < 0)
+    |> map(fn(x) => x * x)
+    |> reduce(+);
+
+// Exact integers parallelize cleanly with associative `reduce`;
+// IEEE floats stay strict left-to-right unless explicitly opted into reassociation:
+let exact_sum i64 := reduce(counts, +);                  // SIMD / tree reduction OK
+let ieee_sum  f64 := fold(prices, 0.0, fn(a, x) => a + x); // strict left-to-right
+let col_means []f64 := sum(matrix_m, axis: rows) / n;    // named-axis reduction
+```
 
 ## {{s:id09003}}
 
@@ -64,4 +78,18 @@ squares := for x in xs if x > 0 yield x * x;
 Three final discipline rules keep costs visible:
 - **Eager by default; opt-in `lazy` and `collect`:** `lazy xs` or `lazy unfold(...)` marks a lazy view in the type; unbounded `unfold` streams and stackless `yield` generators (which compile to `unfold` over a compiler-generated state struct with zero hidden heap) are legal only in `lazy` form and materialize explicitly via `collect(v, @buf)` or `collect(v, alloc)`.
 - **Standard C loops remain first-class:** `while`, `for`, `loop`, `break`, `continue`, `goto`, and `foreach (x in xs)` stay right where C programmers expect them.
-- **Tail calls:** Eliminated on a best-effort basis by default (`c4 explain` reports eliminated or why-not), with an opt-in call-site `tail` marker that guarantees tail-call elimination or fails compilation.
+- **Tail calls:** Eliminated on a best-effort basis by default (`c4 explain` reports eliminated or why-not), with an opt-in call-site `tail` marker that guarantees tail-call elimination or fails compilation:
+
+```c4
+// Bounded zero-heap lazy generator: materialized explicitly into a caller stack buffer
+var out [..32]u64 := {};
+let fibs := lazy unfold((0u64, 1u64), fn(a, b) => Some((a, (b, a + b))));
+collect(take(fibs, 32), @out);
+
+// Guaranteed tail-call state machine (compile error if TCO cannot apply)
+define fsm_step(st State, input []u8, pos usize) Result {
+    if (pos >= input.len) { return Done(st); }
+    let next State := transition(st, input[pos]);
+    return tail fsm_step(next, input, pos + 1);
+}
+```
