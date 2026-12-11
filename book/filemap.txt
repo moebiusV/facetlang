@@ -15,3 +15,4 @@ id01100:11-abi-linkage.md
 id01200:12-inline-asm.md
 id01300:13-modules-concurrency-debug.md
 id01400:14-afterword.md
+id01500:15-quick-reference.md

@@ -48,7 +48,7 @@ for i in 0...buf.len { ... }
 
 ## {{s:id05003}}
 
-Because `*` means multiplication and `&` means bitwise AND, C4 frees both characters from pointer duty:
+A *pointer* or *reference* simply holds the memory address where a value lives; *address-of* gets that memory location, and *dereferencing* follows the address to read or write the value stored there. Because `*` means multiplication and `&` means bitwise AND, C4 frees both characters from pointer duty:
 - **`@x`** takes the address of `x` (Pascal and Delphi precedent).
 - **`@T`** is the reference type (`define swap(a @T, b @T) where T is pod`, where `pod` means Plain Old Data: raw copyable bytes with no hidden destructors).
 - **References auto-deref** on ordinary use, keeping pointer-heavy code free of sigil clutter.

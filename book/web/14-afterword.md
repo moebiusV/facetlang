@@ -1,5 +1,5 @@
 <!-- web-nav-top -->
-[← Chapter 13](13-modules-concurrency-debug.html) | [Contents](./) | [PDF](../the-design-of-c4.pdf) | [Repo Home](../../)
+[← Chapter 13](13-modules-concurrency-debug.html) | [Contents](./) | [PDF](../the-design-of-c4.pdf) | [Repo Home](../../) | [Quick Reference Card: C4 for C Programmers →](15-quick-reference.html)
 
 ---
 <!-- /web-nav-top -->
@@ -44,5 +44,5 @@ None of these twelve forks threatens the core architecture. The twelve warts of 
 <!-- web-nav-bot -->
 ---
 
-[← Chapter 13](13-modules-concurrency-debug.html) | [Contents](./) | [PDF](../the-design-of-c4.pdf) | [Repo Home](../../)
+[← Chapter 13](13-modules-concurrency-debug.html) | [Contents](./) | [PDF](../the-design-of-c4.pdf) | [Repo Home](../../) | [Quick Reference Card: C4 for C Programmers →](15-quick-reference.html)
 <!-- /web-nav-bot -->

@@ -83,3 +83,4 @@ id13002,section,"LAPACK, Fortran, and Ada Optimization Signatures",,,arabic,2,§
 id13003,section,"Reentrancy, Threading, and the Fifth Type Axis",,,arabic,3,§13.3,id01300
 id13004,section,Reflection and Compiler-Persisted Codebase Graph Queries,,,arabic,4,§13.4,id01300
 id01400,division,Afterword: From Chronicle to Compiler,,,,,Afterword: From Chronicle to Compiler,
+id01500,division,Quick Reference Card: C4 for C Programmers,,,,,Quick Reference Card: C4 for C Programmers,

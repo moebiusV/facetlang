@@ -1,6 +1,6 @@
 # The Design of C4
 
-Explosively powerful. Give me back my portable assembler. (15 documents)
+Explosively powerful. Give me back my portable assembler. (16 documents)
 
 <small>Created: December 2026 · Updated: 2026-12-10</small>
 
@@ -87,6 +87,10 @@ optimization signatures, SMP concurrency, and compiler-persisted codebase debugg
 <small>Created: 2026-12-10 · Updated: 2026-12-10</small>
 
 **[Afterword: From Chronicle to Compiler](the-design-of-c4.html#ch-14-afterword)**: Three converging implementation tracks (HyperBNF Facet-0, edgewise PCC over Research Unix V7, and direct LLVM backend) plus the compact twelve-item open decision queue.
+
+<small>Created: 2026-12-10 · Updated: 2026-12-10</small>
+
+**[Quick Reference Card: C4 for C Programmers](the-design-of-c4.html#ch-15-quick-reference)**: Back-of-book C-to-C4 quick reference card: side-by-side translation table, 15-tier precedence ladder, five type axes, desugaring cheat sheet, forbidden C traps, and CLI inspection tools.
 
 <small>Created: 2026-12-10 · Updated: 2026-12-10</small>
 

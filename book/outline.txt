@@ -102,3 +102,4 @@ s1:id13003  Reentrancy, Threading, and the Fifth Type Axis
 s1:id13004  Reflection and Compiler-Persisted Codebase Graph Queries
 
 d:id01400  Afterword: From Chronicle to Compiler
+d:id01500  Quick Reference Card: C4 for C Programmers
