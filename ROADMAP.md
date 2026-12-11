@@ -14,12 +14,13 @@
 - [ ] Close the compact remaining decision queue in [`spec/facet-v4.md` §18](spec/facet-v4.md#18-open-design-choices-compact-decision-queue).
 - [ ] Grow `tests/` with positive and negative `.facet` test suites covering every rule in `spec/facet-v4.md` §4 (migrating golden expression tests from `faceparser`).
 
-## Phase 1 — HBNF Integration (`Facet-0` as Tier-2 AST & Default Jet Language)
+## Phase 1 — HBNF Integration (Sister Language First, Then Tier-2 AST)
 
 - [x] Verify `grammars/facet0.hbnf` generates clean parsers across C, Rust, Zig, and Ada via `hbnf` (verified with `hbnf --lint`, `gcc`, `rustc`, `gnatmake`, and `tests/check.sh`).
+- [ ] Start `Facet-0` as a sister language in HyperBNF (`languages/facet/`) while HBNF finishes its flexible Parser IR, `layouts/`, and `languages/` rewrite backends.
 - [ ] Define the canonical `Facet-0` AST (~20 core node kinds) shared between `facet` and `hbnf`.
 - [ ] Build `Facet-0` → C99/C++ lowering (near-identity by design) and verify against `hbnf`'s C test suite.
-- [ ] Enable `Facet-0` as the default jet language in HyperBNF (`%emit`, `%where`, `%bind`, `%action`, `%scan`), feeding `languages/{c,rust,zig,ada,...}/` rewriters.
+- [ ] Once HBNF's `layouts/` and `languages/` are built over the Parser IR, insert `Facet-0` cleanly between layout-shaped Parser IR and target languages as HBNF's Tier-2 AST and default portable jet language (`%emit`, `%where`, `%bind`, `%action`, `%scan`).
 
 ## Phase 2 — Full Facet Specification (`facet.hbnf`)
 
