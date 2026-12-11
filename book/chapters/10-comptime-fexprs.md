@@ -60,7 +60,7 @@ define pow_typed(base T, exp T) T where T is numeric {
 }
 ```
 
-In August 2026 (Thread 514), Project Facet also studied modal logic notation from Davies and Pfenning's *A Modal Analysis of Staged Computation*: **`□`** (U+25A1, S4 necessity: "true in all worlds," i.e. closed compile-time evaluation `□(fib 30)`, `□if`, `□when`) paired with its dual **`◇`** (U+25C7, S4 possibility: late-bound fexpr/operative, with `◈` and `⟦ ⟧` reserved if multi-stage nesting is ever added). Whether `□`/`◇` serve as Unicode aliases for `compile_` or replace the prefix outright is tracked in the Afterword's decision queue.
+In August 2026 (Thread 514), Project Facet also studied modal logic notation from Davies and Pfenning's *A Modal Analysis of Staged Computation* (from S4 modal logic, where `□` means "necessarily true in all contexts" and `◇` means "possibly true in some context"): **`□`** (U+25A1, closed compile-time evaluation `□(fib 30)`, `□if`, `□when`) paired with its dual **`◇`** (U+25C7, late-bound fexpr/operative, with `◈` and `⟦ ⟧` reserved if multi-stage nesting is ever added). Whether `□`/`◇` serve as Unicode aliases for `compile_` or replace the prefix outright is tracked in the Afterword's decision queue.
 
 ## {{s:id10003}}
 
@@ -81,7 +81,7 @@ When we audited the entire Research Unix V7 kernel and userland (plus `pari.h`),
 
 For general **operatives / fexprs** (June 2026, Thread 423, drawing on LISP 1.5, John Shutt's Kernel/`$vau`, Nathan Braswell's Kraken online partial evaluator, and Ross Angle's Fexpress binding-time contracts), C4 avoids the false choice between banning dynamic operatives and turning the whole language into a slow interpreter.
 
-Parameter modes form one clean three-point axis: **evaluated `value`**, **`@T` reference**, and **unevaluated `operand<T>`**. Resolvable operatives compile via partial evaluation and binding-time contracts straight down to native machine instructions. Unresolvable dynamic operatives fall into a residual bucket handled by **`eval(term, env_record) -> value`**, where **`eval` is an ordinary library function linked in only when used** (zero bytes in binaries that never need it). Escaping operands carry an explicit first-class `env_record` with known layout (containing only referenced free variables), solving the classic upward-funarg problem with zero dynamic stack peeking:
+Parameter modes form one clean three-point axis: **evaluated `value`**, **`@T` reference**, and **unevaluated `operand<T>`**. Resolvable operatives compile via partial evaluation and binding-time contracts straight down to native machine instructions. Unresolvable dynamic operatives fall into a residual bucket handled by **`eval(term, env_record) -> value`**, where **`eval` is an ordinary library function linked in only when used** (zero bytes in binaries that never need it). Escaping operands carry an explicit first-class `env_record` with known layout (containing only referenced free variables), solving the classic upward-funarg problem (returning an unevaluated expression or closure that still references local variables after the enclosing function's stack frame has exited) with zero dynamic stack peeking:
 
 ```c4
 // Special form: conditional argument + source-text capture (replaces C #define ASSERT)
@@ -107,6 +107,7 @@ if (not (hdr.version = 4)) {
 }
 
 // Dynamic operative: links `eval` only in binaries that actually invoke it
+// `thunk` packages a deferred expression together with its captured environment
 let thunk := capture(env_record { limit, scale }, body_term);
 let res   := eval(thunk.term, thunk.env);
 ```

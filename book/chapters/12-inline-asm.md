@@ -19,7 +19,7 @@ GCC built that brick wall because C treated assembly as opaque text. In Chapter 
 
 ## {{s:id12002}}
 
-Inline assembly in C4 is architecture-tagged, accepts ISA feature extensions (`avx2`, `sse4_2`, `crc`, `zbb`), and requires a portable `else` fallback when targeting multiple platforms. If no `asm (arch)` block matches the build target and no `else` fallback exists, compilation fails loudly instead of silently emitting broken code.
+Inline assembly in C4 is architecture-tagged, accepts ISA (Instruction Set Architecture, the CPU's native instruction family) feature extensions (`avx2`, `sse4_2`, `crc`, `zbb`), and requires a portable `else` fallback when targeting multiple platforms. If no `asm (arch)` block matches the build target and no `else` fallback exists, compilation fails loudly instead of silently emitting broken code.
 
 ### Multi-Architecture Hardware Timestamp Counter
 ```c4
@@ -236,7 +236,7 @@ pub inline define atomic_add_u32(ptr @atomic u32 seq_cst, delta u32) u32 {
 }
 ```
 
-Finally, for instructions whose side effects go beyond what the opcode table alone can see (kernel syscalls, hypercalls, DMA doorbells, or opaquely computed pointer arithmetic), C4 provides an **additive-only `clobbers` escape hatch**:
+Finally, for instructions whose side effects go beyond what the opcode table alone can see (kernel syscalls, hypercalls, DMA (Direct Memory Access, hardware devices writing directly to RAM) doorbells, or opaquely computed pointer arithmetic), C4 provides an **additive-only `clobbers` escape hatch**:
 
 ```c4
 // Syscall: kernel clobbers rcx, r11, and potentially arbitrary memory

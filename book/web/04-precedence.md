@@ -77,7 +77,7 @@ let ok      bool  := 0 <= idx < len and ready; // ((0 <= idx) and (idx < len)) a
 
 ## §4.5
 
-Early drafts tried leaving bitwise `& ^ |` and logical `and xor or` as flat co-equal tiers until a single real condition (`if admin or active and verified`) proved that every reader expects `and` to bind tighter than `or`. Ordering both bands identically exposes the repeating Boolean-ring (GF(2)) motif:
+Early drafts tried leaving bitwise `& ^ |` and logical `and xor or` as flat co-equal tiers until a single real condition (`if admin or active and verified`) proved that every reader expects `and` to bind tighter than `or`. Ordering both bands identically exposes the repeating Boolean-ring (GF(2), two-element finite-field arithmetic modulo 2) motif:
 1. **Product** (`&`, `and`): distributes over sum; true for 1 of 4 input pairs (tightest).
 2. **Sum mod 2** (`&|`, `xor`): carry-free addition; true for 2 of 4 input pairs.
 3. **Lattice join** (`|`, `or`): broadest combiner, `a ⊕ b ⊕ (a & b)`; true for 3 of 4 input pairs (loosest).
@@ -94,7 +94,7 @@ Building the expression parser surfaced a critical lowering trap: **`^` must nev
 
 `x << n` is literally `x * 2^n`, base-2 exponentiation folded into a scale. Almost no mainstream language seats shift this high: Python has `**` near the top yet still drops `<<` and `>>` below `+` like C; Lua puts `^` at the top and drops shift; Go, Nim, and PARI/GP lift shift only to `*`; Algol W (which put shift above `*`) is C4's closest historical ancestor.
 
-One hardware honesty caveat belongs explicitly in the spec: on signed negative integers, arithmetic right shift rounds toward negative infinity (`(-7) >> 1 = -4`), whereas integer division truncates toward zero (`(-7) / 2 = -3`).
+One hardware honesty caveat belongs explicitly in the spec: on signed negative integers, arithmetic right shift (ASR, which copies the sign bit downward so negative numbers stay negative) rounds toward negative infinity (`(-7) >> 1 = -4`), whereas integer division truncates toward zero (`(-7) / 2 = -3`).
 
 ## §4.8
 
@@ -107,7 +107,7 @@ x - 3   // binary subtraction (identical to x-3; no whitespace sensitivity)
 ```
 
 Two proofs settled the debate permanently:
-1. **The trit intuition:** In balanced ternary, the digits are literally `{-1, 0, +1}`. Negative three (`-3`) is one atomic value carrying its own sign, just as `i` in complex numbers stands atomically for `sqrt(-1)`. Excel and Google Sheets got `-3^2 = 9` right. Python, Ruby, C++, Fortran, Julia, Lua, PARI/GP, and Wolfram Alpha defended `-9` by rewriting negation as multiplication by `-1` (`-1 * 3^2`), letting multiplication's precedence drag the sign right off its operand. JavaScript refused to pick and turned `-3**2` into a `SyntaxError`.
+1. **The trit (ternary digit, a base-3 digit) intuition:** In balanced ternary, the digits are literally `{-1, 0, +1}`. Negative three (`-3`) is one atomic value carrying its own sign, just as `i` in complex numbers stands atomically for `sqrt(-1)`. Excel and Google Sheets got `-3^2 = 9` right. Python, Ruby, C++, Fortran, Julia, Lua, PARI/GP, and Wolfram Alpha defended `-9` by rewriting negation as multiplication by `-1` (`-1 * 3^2`), letting multiplication's precedence drag the sign right off its operand. JavaScript refused to pick and turned `-3**2` into a `SyntaxError`.
 2. **The `-a >> b` killer bug:** During `faceparser` testing, putting unary `-` at the additive tier silently parsed `-a >> b` as `-(a >> b)`, diverging from C's `(-a) >> b` on every odd negative integer (`-(7 >> 1) = -3` vs. `(-7) >> 1 = -4`). Tight unary binding guarantees `-a >> b` matches C, while syntactic position already separates infix subtraction (after a complete operand) from prefix negation (no left operand) with zero whitespace sensitivity.
 
 ## §4.9
@@ -226,7 +226,7 @@ a <> b <> c
 // when you want all three values to be distinct.
 ```
 
-One final subtlety from Chapter 5's semantic versions (and IEEE floats): on **non-trichotomous values** (IEEE `NaN`, or semver strings carrying build metadata such as `v1.0.0+alpine` vs. `v1.0.0+musl`), `not (a > b)` is not equivalent to `a <= b`. Because chaining always expands strictly to the written operators joined by `and`, `0.0 <= nan <= 1.0` cleanly evaluates to `false` without hidden negation rewrites.
+One final subtlety from Chapter 5's semantic versions (and IEEE floats): on **non-trichotomous values** (values where `a < b`, `a = b`, and `a > b` can all be false at once, such as IEEE `NaN`, or semver strings carrying build metadata such as `v1.0.0+alpine` vs. `v1.0.0+musl`), `not (a > b)` is not equivalent to `a <= b`. Because chaining always expands strictly to the written operators joined by `and`, `0.0 <= nan <= 1.0` cleanly evaluates to `false` without hidden negation rewrites.
 
 ### Assignment and Compound `op=` Mini-Folds: Complete Desugaring
 
@@ -251,7 +251,7 @@ x     := fold(+,  x, delta);        // x := x + delta
 x     := fold(^,  x, power);        // x := facet_powi(x, power)
 flags := fold(&|, flags, mask);     // flags := flags &| mask
 
-// 3. Side-effecting lvalue evaluated ONCE:
+// 3. Side-effecting lvalue (writable memory location, such as an array slot) evaluated ONCE:
 // Sugar:
 table[next_slot()] += 1;
 
@@ -334,7 +334,7 @@ a * b << c            // a * (b << c)
 // C4: shift sits above both bitwise and comparison
 a << b & c            // (a << b) & c
 a << b = c            // (a << b) = c
-(hi as u64 << 32) | lo // ((hi as u64) << 32) | lo   (64-bit RDTSC assembly combine)
+(hi as u64 << 32) | lo // ((hi as u64) << 32) | lo   (64-bit RDTSC, x86 Read Time-Stamp Counter, combine)
 ```
 
 ### 5. Bitwise Mask vs. Equality (`x & 1 == 0`, `x & FLAG == FLAG`, `a & b == c`)
@@ -613,7 +613,7 @@ Every single one of these twenty-four cases follows the exact same shape: a read
 
 Across all 196 ordered binary operator pairs, exactly 61 pairs diverge between C and C4 (22 from reclaiming `^` alone). Independently, the mathematical language **PARI/GP** reached several of the same calls: lifting `<<`/`>>` above `+`, making `^` right-associative, making assignment an expression, and pairing `<>` with `/=`. C4 pushes the cleanup all the way through by forbidding GP's silent lvalue regrouping, binding unary `-` tightly, placing bitwise operators above comparison, ordering `and > xor > or`, chaining comparisons, and encoding integer overflow honestly.
 
-To test the ladder against real-world code rather than opinion, Project Facet designed **The Bracketizer**: a concrete-syntax-tree tool that fully parenthesizes real C corpora (starting with Research Unix V4 through V7) under both C's table and C4's table, counting redundant parentheses (every place a human wrote parentheses the grammar did not require is a place where the grammar disagreed with the human's mental model) and surfacing every single expression where the two tables disagree. Sampling those disagreements turns "this reads better" from an aesthetic claim into a measurement.
+To test the ladder against real-world code rather than opinion, Project Facet designed **The Bracketizer**: a concrete-syntax-tree (CST, a parse tree preserving every parenthesis and comment) tool that fully parenthesizes real C corpora (starting with Research Unix V4 through V7) under both C's table and C4's table, counting redundant parentheses (every place a human wrote parentheses the grammar did not require is a place where the grammar disagreed with the human's mental model) and surfacing every single expression where the two tables disagree. Sampling those disagreements turns "this reads better" from an aesthetic claim into a measurement.
 
 <!-- web-nav-bot -->
 ---

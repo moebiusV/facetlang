@@ -24,16 +24,16 @@ An equally important corollary emerged during the design chronicle: **the One La
 
 ## {{s:id02003}}
 
-> Standard C (modern PCC dialect: C99 + `_Generic` + `({ ... })` + `__typeof__`), modified to fit this specification.
+> Standard C (modern PCC (Portable C Compiler) dialect: C99 + `_Generic` + `({ ... })` + `__typeof__`), modified to fit this specification.
 
 Reinventing syntax for solved problems burns human memory and stalls implementations for years. Mandatory `;` statement terminators, `{}` blocks, `//` and `/* */` comments, `while`, `for`, `switch`, `break`, `continue`, `goto`, `struct`, `union`, `enum`, `++`, `--`, and `(Type){ ... }` compound literals carry straight over from C. Every divergence from C must earn its keep by eliminating a real wart or unlocking concrete power.
 
-This governing rule also collapses the bootstrap problem: Core C4 (`Facet-0`) parses with a compact HyperBNF grammar evolved directly from `c99.hbnf` and lowers almost one-to-one to C99/PCC while the full compiler targets LLVM directly.
+This governing rule also collapses the bootstrap problem: Core C4 (`Facet-0`) parses with a compact HyperBNF (an extended Backus-Naur Form parser generator) grammar evolved directly from `c99.hbnf` and lowers almost one-to-one to C99/PCC while the full compiler targets LLVM directly.
 
 ## {{s:id02004}}
 
 "Zero undefined behavior" in C4 is a hardware-honest contract, not a promise to turn C into a managed sandbox:
-- Default integer arithmetic wraps modulo 2^N, matching a two's-complement ALU.
+- Default integer arithmetic wraps modulo 2^N, matching a two's-complement ALU (Arithmetic Logic Unit, the CPU circuit that performs integer math).
 - Writing one member of a C-interop `union` and reading another is defined raw-bit reinterpretation, never C++-style active-member UB.
 - Expression evaluation order is defined.
 - Reinterpreting bytes through a typed `as` view is tracked linearly across the lexical block, replacing strict-aliasing UB with compile-time provenance bookkeeping.
@@ -44,7 +44,7 @@ Zero UB keeps raw addresses, manual memory, and bit-exact overlays intact while 
 
 Anyone who has completed high school math already knows **BEDMAS** (Brackets, Exponents, Division and Multiplication, Addition and Subtraction). The principle of least astonishment says a programming language must never relitigate what every reader learned at age twelve. C4 keeps grade-school BEDMAS completely intact, seats bit-shifts right at the Exponent rung where power-of-two scaling belongs (**BERLDMAS**), and extends the exact same downward scaling gradient into bitwise logic, comparisons, and boolean keywords.
 
-Paired with ACM algorithm pseudocode parity (*pseudocode's notation with the representation restored*), a reader who knows high school math and C can read C4 expressions on sight without consulting a lookup table:
+Paired with ACM (Association for Computing Machinery) algorithm pseudocode parity (*pseudocode's notation with the representation restored*), a reader who knows high school math and C can read C4 expressions on sight without consulting a lookup table:
 - `=` tests equality; `:=` (or `←`) assigns.
 - `^` is exponentiation; `&|` (or `⊕`) is bitwise XOR.
 - `<>` (or `≠`) is not-equal.
@@ -57,7 +57,7 @@ Whenever two mechanisms turn out to be special cases of one deeper structure (fo
 
 For thirty years, language theory pushed *the principle of least authority*: a function may touch only capabilities explicitly threaded into its parameter list. On small examples that looks clean; on a real kernel or trading system with logging, clocks, metrics, allocators, and signal handlers, it pollutes sixty percent of all function signatures with plumbing arguments.
 
-C4 takes the opposite stand: **the principle of least astonishment given full authority.** Sometimes you want action at a distance; you just never want *spooky* action at a distance. C4 lets you read ambient globals when the task calls for it, and forbids the compiler from throwing away the call graph, data-flow graph, and transitive effect graph it already computed. Those graphs live in a persistent incremental index queryable from the IDE, debugger, REPL, and compile-time reflection (`intrinsic.callers`, `intrinsic.readers`, `intrinsic.writers`, `intrinsic.effects`). Make it debuggable; do not prevent it.
+C4 takes the opposite stand: **the principle of least astonishment given full authority.** Sometimes you want action at a distance; you just never want *spooky* action at a distance. C4 lets you read ambient globals when the task calls for it, and forbids the compiler from throwing away the call graph, data-flow graph, and transitive effect graph it already computed. Those graphs live in a persistent incremental index queryable from the IDE, debugger, REPL (Read-Eval-Print Loop, an interactive prompt), and compile-time reflection (`intrinsic.callers`, `intrinsic.readers`, `intrinsic.writers`, `intrinsic.effects`). Make it debuggable; do not prevent it.
 
 ## {{s:id02007}}
 

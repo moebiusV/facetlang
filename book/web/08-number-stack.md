@@ -8,7 +8,7 @@
 
 *Warts solved: Silent integer promotions (Wart #9) and weak `typedef` without decimal, unit, or algebraic safety (Wart #10).*
 
-Systems programmers do not live on `int` and `double` alone. Real software moves money (where binary floating-point loses pennies), drives physics and control hardware (where mixing meters and seconds crashes spacecraft), rotates 3D frames with quaternions, and solves linear systems with LAPACK matrices. C left all four domains to fragile macros, `typedef` comments, and manual scaling factors. C4 builds a clean, zero-overhead **Number Stack** directly into the type system.
+Systems programmers do not live on `int` and `double` alone. Real software moves money (where binary floating-point loses pennies), drives physics and control hardware (where mixing meters and seconds crashes spacecraft), rotates 3D frames with quaternions, and solves linear systems with LAPACK (Linear Algebra Package, the standard numerical matrix library) matrices. C left all four domains to fragile macros, `typedef` comments, and manual scaling factors. C4 builds a clean, zero-overhead **Number Stack** directly into the type system.
 
 ## §8.1
 
@@ -28,7 +28,7 @@ The layout axis applies across the entire tower: limb width, endianness, and sig
 
 COBOL solved commercial and financial representation sixty years ago, then wrapped it in punch-card syntax. C4 adopts COBOL's **five sound representation features** while discarding display-editing pictures (`Z`, `*`, `$`, `CR`/`DB`) and opaque positional PIC strings:
 
-1. **Exact decimal fixed-point rank:** Packed BCD, zoned decimal, and IEEE 754 `decimal64`/`decimal128`.
+1. **Exact decimal fixed-point rank:** Packed BCD (Binary-Coded Decimal, storing two decimal digits per byte so base-10 money stays exact), zoned decimal, and IEEE 754 `decimal64`/`decimal128`.
 2. **Scale in the type:** Readable Ada `delta`/`digits`-style precision and implied-zero scaling (`decimal(9, 2)`), generalizing bit width to radix-dependent precision and scale.
 3. **Non-two's-complement sign encodings:** Sign-magnitude, ones'-complement, and leading/trailing separate or overpunched signs for exact legacy and wire interop.
 4. **Length tied to a sibling struct field (`OCCURS DEPENDING ON`):** Checkable slice bounds whose runtime count lives in a named sibling field of the same record.
@@ -95,7 +95,7 @@ matrix     = shape [n, m] product matmul
 
 Split-complex numbers, dual numbers (forward-mode automatic differentiation), and Clifford algebras fall out of the exact same construct for free.
 
-Crucially, every algebra carries **algebraic law flags** (`commutative`, `associative`, `alternative`, `has_inverse`, `ordered`). The optimizer consults each type's laws instead of global compiler flags, so it never illegally reorders quaternion products or reassociates octonions or IEEE floats. Division `/` is left undefined on non-commutative algebras (requiring explicit left/right inverse or a named matrix solve). Physical layout choices (`row_major`/`col_major`, `w,x,y,z` vs. `x,y,z,w`, SIMD-padded `vec3` with 3 logical components in 16 bytes) live cleanly on the layout axis:
+Crucially, every algebra carries **algebraic law flags** (`commutative`, `associative`, `alternative`, `has_inverse`, `ordered`). The optimizer consults each type's laws instead of global compiler flags, so it never illegally reorders quaternion products or reassociates octonions or IEEE floats. Division `/` is left undefined on non-commutative algebras (requiring explicit left/right inverse or a named matrix solve). Physical layout choices (`row_major`/`col_major`, `w,x,y,z` vs. `x,y,z,w`, SIMD-padded (Single Instruction, Multiple Data: CPU vector instructions operating on multiple numbers in parallel) `vec3` with 3 logical components in 16 bytes) live cleanly on the layout axis:
 
 ```c4
 // Quaternions: associative, NOT commutative -> optimizer preserves order, forbids q1 / q2
@@ -105,7 +105,7 @@ let back  quaternion(f32) := rot * inv(q_roll);          // explicit right-inver
 // Matrices: shape checked statically; row/col layout on Axis 2
 let a matrix[4, 3](f64) col_major := ...;
 let b matrix[3, 2](f64) col_major := ...;
-let c matrix[4, 2](f64) col_major := a * b;              // compiles to BLAS/SIMD kernel
+let c matrix[4, 2](f64) col_major := a * b;              // compiles to BLAS (Basic Linear Algebra Subprograms) / SIMD kernel
 ```
 
 <!-- web-nav-bot -->

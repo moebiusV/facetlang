@@ -2,7 +2,7 @@
 
 *Warts solved: Weaponized integer overflow (Wart #1), silent integer promotion traps (Wart #9), and weak `typedef` aliases (Wart #10).*
 
-When you parse a network header or program a disk controller in C, five real facts describe a single 16-bit field: it is 16 bits wide, unsigned, big-endian on the wire, aligned to 2 bytes, and must not silently wrap past 65,535. C lets you write `uint16_t` and forces you to hide the remaining four facts in comments and scattered `ntohs()` calls. Miss one `ntohs()` and the code compiles cleanly and corrupts live traffic on every little-endian host.
+When you parse a network header or program a disk controller in C, five real facts describe a single 16-bit field: it is 16 bits wide, unsigned, big-endian on the wire (most significant byte stored first, the reverse of x86's little-endian order), aligned to 2 bytes, and must not silently wrap past 65,535. C lets you write `uint16_t` and forces you to hide the remaining four facts in comments and scattered `ntohs()` calls. Miss one `ntohs()` and the code compiles cleanly and corrupts live traffic on every little-endian host.
 
 C4 puts every one of those physical facts straight onto the type, organized across five orthogonal axes.
 
@@ -13,7 +13,7 @@ At the floor of the type system sits raw, uninterpreted storage: `bit8`, `bit16`
 Attaching an **interpretation adjective** tells the compiler what arithmetic means on those bits:
 - `signed` (two's complement `tc` by default; extensible to sign-magnitude `sm` and ones'-complement `oc` for historic or wire-format hardware).
 - `unsigned`.
-- `float` (IEEE 754 binary floating-point).
+- `float` (IEEE 754 binary floating-point, the standard hardware format for `float` and `double`).
 - Exact decimal fixed-point (Chapter 8).
 
 Familiar systems type names are exact, zero-magic aliases:
@@ -82,7 +82,7 @@ C made signed integer overflow undefined behavior so compilers could prove loop 
 C4 separates honesty from optimization by putting overflow policy on Axis 3:
 - **`wrap`** (default): arithmetic wraps modulo 2^N, defined everywhere with zero UB.
 - **`nowrap`**: the programmer explicitly promises overflow will not occur. Debug builds trap on violation; release builds may optimize using the promise.
-- **`sat`**: saturating arithmetic clamping at the type's minimum and maximum (indispensable for DSP, audio, and control systems).
+- **`sat`**: saturating arithmetic clamping at the type's minimum and maximum (indispensable for DSP (digital signal processing), audio, and control systems).
 - **`trap`**: faults deterministically on overflow in every build mode.
 - **`promote`**: result type statically widens to the next rank in the number tower (Chapter 8).
 
@@ -121,7 +121,7 @@ type Sensor is u16 {
 
 ## {{s:id03006}}
 
-Unlike C's `typedef`, `type Meters is u32;` creates a distinct nominal type. You cannot silently add `Meters` to `Seconds`, nor pass an unvalidated `u16` where a `Port` is expected.
+Unlike C's `typedef`, `type Meters is u32;` creates a distinct nominal type (identified by its declared name rather than just its underlying bit width). You cannot silently add `Meters` to `Seconds`, nor pass an unvalidated `u16` where a `Port` is expected.
 
 C4 reinforces this clarity with a strict three-way split between compile-time definitions, equality checks, and runtime mutation:
 - **`is`** defines compile-time types, constants, and symbol aliases (`type Port is u16 be;`, `const BUFSZ is 4096;`).

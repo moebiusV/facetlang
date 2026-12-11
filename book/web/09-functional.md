@@ -30,7 +30,7 @@ define combine(a T, b U) T where T is integer and sized(4), U is pod {
 }
 ```
 
-The compilation model combines the best of C++ and ML: functions are **monomorphized** per concrete type (zero boxing, inheriting the instantiated type's exact overflow and rounding policy), while constraints (`pod`, `integer`, `signed`, `unsigned`, `float`, `sized(n)`, `be`) are **checked at the definition site** so errors point cleanly to the offending line rather than dumping a forty-line template backtrace.
+The compilation model combines the best of C++ and ML: functions are **monomorphized** per concrete type (generating a dedicated, unboxed machine-code copy for each concrete type used, inheriting the instantiated type's exact overflow and rounding policy), while constraints (`pod`, `integer`, `signed`, `unsigned`, `float`, `sized(n)`, `be`) are **checked at the definition site** so errors point cleanly to the offending line rather than dumping a forty-line template backtrace.
 
 ## §9.2
 
@@ -39,7 +39,7 @@ Every combinator in C4 keeps one conventional name and one crisp meaning:
 - **`map(xs, f)`:** `f : T -> U` must be **compiler-checked pure** (enabling fusion and parallelization) and preserves array shape in the type. Companion **`map_in_place(@xs, f)`** mutates in place when `T = U`; **`each`** and **`inspect`** handle deliberate side effects.
 - **`filter(xs, p)`**, complement **`reject(xs, p)`** (mirroring newLISP's `clean`), and **`compact(xs)`** (drops empty/`none`): **never silently allocate.** On shaped arrays they return a lazy view, write into a caller-supplied buffer, or accept a visible allocator.
 - **`fold(xs, init, f)`:** Strict left-to-right accumulation with `init` required and `f : (A, T) -> A` (`fold_right` for right-to-left). The accumulator is **passed by move** using `swap` linearity so appending stays O(1) amortized in place (avoiding Python's quadratic fold trap). `c4 explain` reports whether the accumulator moved in place or copied.
-- **`reduce(xs, op)`:** `op : (T, T) -> T` **must be declared associative**, licensing tree, SIMD, and parallel reduction. Without an identity element, `reduce` returns an option `tunion`; if `op` is a declared monoid (`0` for `+`, `1` for `*`), it returns a plain `T`. Because IEEE floating-point `+` is *not* associative, `reduce` on inexact types falls back to strict left-to-right order unless the programmer writes an explicit per-expression reassociation opt-in.
+- **`reduce(xs, op)`:** `op : (T, T) -> T` **must be declared associative**, licensing tree, SIMD, and parallel reduction. Without an identity element, `reduce` returns an option `tunion`; if `op` is a declared monoid (an associative operation paired with an identity element: `0` for `+`, `1` for `*`), it returns a plain `T`. Because IEEE floating-point `+` is *not* associative, `reduce` on inexact types falls back to strict left-to-right order unless the programmer writes an explicit per-expression reassociation opt-in.
 - **Full standard family:** `zip`, `enumerate` (never arity-overloaded index arguments on `map`/`filter`), `scan`, `partition`, `take`, `drop`, `take_while`, `drop_while`, `find`, `position`, `flat_map`, `unfold`, `windows`, `chunks`, named-axis reduction (`sum(m, axis: rows)`), separate in-place vs. copying `sort`, `swap`, and specialized reducers with defined empty-input and unit rules (`sum`, `product`, `min`, `max`, `argmin`, `argmax`, `count`, `any`, `all`, `concat`).
 
 **Guaranteed Pipeline Fusion:** Like Scheme's tail-call promise, pure combinator pipelines (`map(filter(xs, p), f)`) are **guaranteed to fuse into a single pass with zero intermediate storage**, or emit a compile-time diagnostic. `c4 explain` reports either *"fused into one pass over xs"* or the exact rule that prevented fusion:
@@ -113,7 +113,7 @@ for (var _i usize := 0; _i < xs.len; _i += 1) {
 ```
 
 Three final discipline rules keep costs visible:
-- **Eager by default; opt-in `lazy` and `collect`:** `lazy xs` or `lazy unfold(...)` marks a lazy view in the type; unbounded `unfold` streams and stackless `yield` generators (which compile to `unfold` over a compiler-generated state struct with zero hidden heap) are legal only in `lazy` form and materialize explicitly via `collect(v, @buf)` or `collect(v, alloc)`.
+- **Eager by default; opt-in `lazy` and `collect`:** `lazy xs` or `lazy unfold(...)` marks a lazy view in the type; unbounded `unfold` streams and stackless `yield` generators (pausable iterators that store their state in a flat struct rather than allocating a separate call stack, compiling to `unfold` with zero hidden heap) are legal only in `lazy` form and materialize explicitly via `collect(v, @buf)` or `collect(v, alloc)`.
 - **Standard C loops remain first-class:** `while`, `for`, `loop`, `break`, `continue`, `goto`, and `foreach (x in xs)` stay right where C programmers expect them.
 - **Tail calls:** Eliminated on a best-effort basis by default (`c4 explain` reports eliminated or why-not), with an opt-in call-site `tail` marker that guarantees tail-call elimination or fails compilation:
 

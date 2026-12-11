@@ -57,7 +57,7 @@ let res Pct | RangeError := {
 
 ## §7.2
 
-Every refinement failure policy obeys one strict rule, **the Violation Law**: a policy must either produce a valid inhabitant of the refined type or diverge (`never` bottom type). An `else ignore` policy is illegal because it would forge an invalid value.
+Every refinement failure policy obeys one strict rule, **the Violation Law**: a policy must either produce a valid inhabitant of the refined type or diverge (`never`, the bottom type of an expression that never returns, such as `exit` or an infinite loop). An `else ignore` policy is illegal because it would forge an invalid value.
 
 | Policy | Behavior on Out-of-Domain Input |
 |---|---|
@@ -120,13 +120,13 @@ The default layout for `[..16]u8` is `{ len: u8, data: [16]u8 }`; the override p
 
 C4 kills magic `string` types that hide heap allocations or confuse bytes with characters. Character encoding is an adjective just like endianness (`byte utf8`, `byte ascii`, `char(latin1)`), and strings form a transparent four-rung ladder:
 
-1. **`str`** is the literal type `[N]byte utf8 in static` (lives in rodata, length known at compile time).
+1. **`str`** is the literal type `[N]byte utf8 in static` (lives in `rodata`, read-only static program memory, length known at compile time).
 2. **`type Text is slice(byte utf8)`** is a zero-copy immutable pointer-plus-length view.
 3. **`[..32]byte utf8`** is a bounded inline mutable buffer (literal copies checked for capacity at compile time).
 4. **`type String is [..]byte utf8 in heap`** is an owned, growable heap string (`var s String := "boot ok";` allocates transparently because `in heap` sits in the type).
 
 Three finishing touches eliminate routine Unicode errors:
-- **`codepoint`** is a 32-bit Unicode scalar value.
+- **`codepoint`** is a 32-bit Unicode scalar value (one character code point, distinct from a raw UTF-8 byte).
 - **`len` vs. `cnt`:** `.len` is always the exact **byte** count (`"café".len = 5`); `.cnt` is always the **unit/scalar** count (`"café".cnt = 4`).
 - ASCII literals coerce freely to UTF-8; narrowing UTF-8 back to ASCII is a checked coercion obeying the Violation Law. String escapes follow JavaScript's clean set (`\n \t \r \\ \" \0 \xHH \uHHHH \u{1..6 hex}`).
 

@@ -12,14 +12,18 @@ In C, a `.h` header file and a compiled `.o` or `.a` binary have no enforceable 
 
 C4 solves this at the object-file level: **the interface travels with the binary.**
 
+To see why that matters, compare how Unix binaries used to work with how they work today. In 1979 Research Unix V7 on the PDP-11, compiled `.o` files used the flat `a.out` format: just raw code, raw data, and a tiny symbol table of 8-character names. The C compiler prepended a leading underscore `_` to every C function and library symbol (`printf` became `_printf`, leaving just 7 characters for your name) so C identifiers could not collide with assembly labels; callers pushed arguments right-to-left onto the stack, `r0` held the return value, and `r5` held the frame pointer. Nothing in an `a.out` file recorded parameter types, struct layouts, or byte order, so one stale header silently corrupted the stack at runtime.
+
+Modern Linux and BSD systems replaced `a.out` with **ELF** (Executable and Linkable Format). Instead of two flat blobs and 8-character names, ELF organizes an object file into arbitrarily many named, typed **sections** (`.text` for machine instructions, `.data` for mutable globals, `.rodata` for read-only constants, `.symtab` for long un-prefixed symbols with `LOCAL` vs. `GLOBAL` visibility), lets linkers discard unused code cleanly (`--gc-sections`), and crucially lets compilers attach **custom metadata sections** that linkers carry straight through to the finished library or program. C4 uses ELF's section model (and its Mach-O and PE/COFF counterparts) to bind verified interface truth directly to the compiled bits, ending header drift without breaking C compatibility.
+
 ## §11.1
 
 C4 is designed as a drop-in partner to C with zero surprising optimizations:
-- **Default `extern "C"` linkage:** The `pub`/private visibility line *is* the ABI boundary. Every `pub` function exports a plain C symbol using the platform's standard psABI, so C callers, `dlsym`, `LD_PRELOAD`, `gdb`, and `perf` work out of the box. Private items have internal linkage owned entirely by the compiler.
+- **Default `extern "C"` linkage:** The `pub`/private visibility line *is* the ABI boundary. Every `pub` function exports a plain C symbol using the platform's standard psABI (processor-specific Application Binary Interface, such as System V AMD64 on Linux/BSD), so C callers, `dlsym` (runtime dynamic symbol lookup), `LD_PRELOAD` (overriding shared-library functions at launch time), `gdb`, and `perf` work out of the box. Private items have internal linkage owned entirely by the compiler.
 - **Byte-identical standalone and embedded interface sections:** Every compilation unit emits a content-addressed interface artifact both as a standalone sidecar file (surviving Linux distro `strip`, learning from Rust's `.rmeta` experience) and inside a custom binary section:
-  - **ELF:** `.facet.iface`
-  - **Mach-O:** `__FACET,__abi` (within Mach-O's 16-byte section name limit)
-  - **PE/COFF:** `.fctabi` (within PE's 8-byte image section limit)
+  - **ELF** (Linux/BSD): `.facet.iface`
+  - **Mach-O** (macOS): `__FACET,__abi` (within Mach-O's 16-byte section name limit)
+  - **PE/COFF** (Windows): `.fctabi` (within PE's 8-byte image section limit)
 
 Because the artifact carries exact types, field offsets, byte order, refinements, constant values, rounding modes, and calling-convention slots, a C4 compiler linking against a C4 library reads the authoritative truth straight from the artifact instead of trusting a stale hand-maintained header.
 
@@ -27,7 +31,7 @@ Because the artifact carries exact types, field offsets, byte order, refinements
 
 Every exported item in `.facet.iface` carries **two distinct content hashes**:
 1. **Source-interface hash:** Covers C4-level semantics (types, refinement predicates, linearity, effects, constant values, rounding modes). Checked at module compile time.
-2. **Lowered-ABI hash:** Covers machine-level lowering (exact register assignments, stack frame offsets, alignment, `sret` hidden pointers, psABI rules). Checked at link time.
+2. **Lowered-ABI hash:** Covers machine-level lowering (exact register assignments, stack frame offsets, alignment, `sret` hidden pointers, the extra pointer argument compilers secretly pass when a returned struct is too large for CPU registers, and psABI rules). Checked at link time.
 
 Splitting the two hashes cleanly separates source compatibility from binary compatibility. Editing a hidden field inside a `pub opaque struct` (Chapter 13) changes the lowered-ABI hash (signaling clients to recompile) without changing the source-interface hash (requiring zero source edits).
 
@@ -37,16 +41,16 @@ The platform C psABI is designed for compatibility, not for passing fat slices, 
 
 C4 solves both cleanly via **opt-in dual-body compilation**:
 - **Default:** Emit a single body following the standard C psABI.
-- **Opt-in build flag:** Whenever a `pub` function's C4 lowering hash differs from its C psABI lowering hash (aggregates, multiple returns, tagged unions), the compiler emits a **second full body** (never a thunk wrapper, so the C body writes directly into the caller's `sret` buffer without an extra copy).
+- **Opt-in build flag:** Whenever a `pub` function's C4 lowering hash differs from its C psABI lowering hash (aggregates, multiple returns, tagged unions), the compiler emits a **second full body** (never a thunk wrapper, a tiny trampoline function that shuffles arguments and jumps to the real body, so the C body writes directly into the caller's `sret` buffer without an extra copy).
 - **Private sections only:** Fast-path symbols live exclusively in **`.facet.symtab`**, and fast-path machine code lives exclusively in **`.text.facet.*`**. Standard `.symtab` and `.dynsym` contain **only the single C symbol**, so `nm`, `objdump`, and standard linkers see a 100% ordinary C object.
 - **Free garbage collection:** On a C-only link, standard `--gc-sections` automatically drops every unused `.text.facet.*` body.
 - **Preserves `LD_PRELOAD`:** Fast-path calls never cross a dynamic `.so` boundary (static/private linking only), so dynamic symbol interposition is never bypassed.
-- **Debugger visibility:** DWARF `DW_TAG_subprogram` entries (`low_pc` / `high_pc`) name fast-path frames for `gdb`, `addr2line`, and `perf` without polluting `.symtab`.
+- **Debugger visibility:** DWARF (the standard debugging-information format read by `gdb`, `addr2line`, and `perf`) `DW_TAG_subprogram` entries (`low_pc` / `high_pc`) name fast-path frames without polluting `.symtab`.
 
 ## §11.4
 
 Three small rules keep linking simple and predictable:
-- **Function address is always the C entry:** Taking `@aes.encrypt` in C4 and calling `dlsym(h, "aes.encrypt")` in C always produce the exact same address. Indirect calls, `dyn` dispatch, C callbacks, and `setjmp` use the C entry unconditionally, eliminating pointer-identity bugs with zero thunks.
+- **Function address is always the C entry:** Taking `@aes.encrypt` in C4 and calling `dlsym(h, "aes.encrypt")` in C always produce the exact same address. Indirect calls, `dyn` dispatch, C callbacks, and `setjmp` (C's non-local jump across stack frames) use the C entry unconditionally, eliminating pointer-identity bugs with zero thunks.
 - **Readable sidecar mangling:** Plain C exports have bare names. Where monomorphization or internal module paths require disambiguation, C4 uses readable fixed-width discriminators (`crypto.aes.encrypt$7f3a91c2`) demangled via sidecar lookup rather than unreadable Itanium C++ substitution tables.
 - **Per-artifact ABI, `abi(stable)`, and `is` aliases:** Lowering is per-artifact data (recompile freely and let the linker reconcile), with `abi(stable)` epochs available for drop-in `.so` upgrades. Transparent symbol aliasing uses the existing `is` keyword (`pub maxabs is __maxabs_v1`), implementing WG14 N2901 `_Alias` with zero new syntax:
 

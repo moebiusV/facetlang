@@ -6,7 +6,7 @@ Every language design starts on paper; the ones that matter survive contact with
 
 Core C4 (`Facet-0`) already has an executable HyperBNF grammar (`grammars/facet0.hbnf`) evolved directly from `c99.hbnf`. It passes `hbnf --lint` with zero diagnostics, generates parsers cleanly across C, Rust, Zig, and Ada, compiles cleanly under `gcc -Wall -Wextra`, `rustc`, and `gnatmake`, parses positive test suites covering the full precedence ladder, Unicode operator aliases, and `tunion ... layout` overlays, and rejects forbidden C traps (`==`, `!=`, `&&`, `||`, `?:`, and V6 `x =- 4`).
 
-Inside HyperBNF itself, Core C4 is slated to serve as the default jet language and Tier-2 lowering AST, so one clean grammar description compiles parsers and semantic helpers across C, Rust, Zig, Ada, and future targets.
+Inside HyperBNF itself, Core C4 is slated to serve as the default jet language and Tier-2 lowering AST (Abstract Syntax Tree, the compiler's structured tree representation of parsed code), so one clean grammar description compiles parsers and semantic helpers across C, Rust, Zig, Ada, and future targets.
 
 ## Track 2: Edgewise PCC Migration over Research Unix V7
 
@@ -14,7 +14,7 @@ Because C4 follows standard C (modern PCC dialect) wherever the specification is
 
 ## Track 3: Direct LLVM Native Backend
 
-Once the full C4 grammar (`grammars/facet.hbnf`) and semantic front end (name resolution, five-axis type checking, refinement elision, exhaustiveness proofs, guaranteed DCE, and `.facet.iface` emission) are complete, the typed AST wires directly into LLVM (LLVM IR, ORC JIT, and `lld`) for native compilation across x86-64, AArch64, RISC-V, and PDP-64 without requiring C as an intermediary.
+Once the full C4 grammar (`grammars/facet.hbnf`) and semantic front end (name resolution, five-axis type checking, refinement elision, exhaustiveness proofs, guaranteed DCE, and `.facet.iface` emission) are complete, the typed AST wires directly into LLVM (LLVM IR intermediate representation, ORC JIT just-in-time compiler, and `lld`, the LLVM linker) for native compilation across x86-64, AArch64, RISC-V, and PDP-64 without requiring C as an intermediary.
 
 ## The Compact Decision Queue (Twelve Remaining Forks)
 

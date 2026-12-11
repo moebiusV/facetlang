@@ -50,7 +50,7 @@ for i in 0...buf.len { ... }
 
 Because `*` means multiplication and `&` means bitwise AND, C4 frees both characters from pointer duty:
 - **`@x`** takes the address of `x` (Pascal and Delphi precedent).
-- **`@T`** is the reference type (`define swap(a @T, b @T) where T is pod`).
+- **`@T`** is the reference type (`define swap(a @T, b @T) where T is pod`, where `pod` means Plain Old Data: raw copyable bytes with no hidden destructors).
 - **References auto-deref** on ordinary use, keeping pointer-heavy code free of sigil clutter.
 - **Prefix `!r`** explicitly dereferences `r` when you need to name the pointee directly (matching C's prefix `*r`, avoiding Swift's postfix force-unwrap `x!`, and intentionally inverted from FORTH's `@` fetch and `!` store).
 
@@ -155,7 +155,7 @@ define swap(a, b @T) where T is pod {
 }
 ```
 
-Because function types are written as types rather than mirrors of calls, the spiral rule never forms. Indirect calls gain type-precise forward-edge CFI automatically, and forging a function pointer from an integer requires an explicit, auditable view event.
+Because function types are written as types rather than mirrors of calls, the spiral rule never forms. Indirect calls gain type-precise forward-edge CFI (Control-Flow Integrity, ensuring an indirect call can only jump to a valid function with a matching signature) automatically, and forging a function pointer from an integer requires an explicit, auditable view event.
 
 ## {{s:id05007}}
 

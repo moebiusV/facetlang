@@ -35,7 +35,7 @@ pub tunion Result(T, E) {
 }
 ```
 
-When you are mapping a wire protocol, an on-disk filesystem block, a NaN-boxed Lisp cell, or a hardware descriptor, adding **`layout`** turns `tunion` into a bit-exact, zero-overhead early-C overlay:
+When you are mapping a wire protocol, an on-disk filesystem block, a NaN-boxed Lisp cell (packing type tags and pointers into the unused payload bits of an IEEE floating-point Not-a-Number value), or a hardware descriptor, adding **`layout`** turns `tunion` into a bit-exact, zero-overhead early-C overlay:
 
 ```c4
 pub tunion WireFrame layout {
@@ -51,7 +51,7 @@ pub tunion WireFrame layout {
 ```
 
 Four rules keep this both as expressive as V6 C and completely sound:
-1. **Explicit bit/byte tag placement and niches:** Put the discriminant at any bit or byte offset (`tag at bit 0..2`, `tag at byte 3`), bind explicit discriminant values (`when tag = 0`), or declare niche encodings (pointer low bits, NaN-boxing, sentinel values). The compiler verifies bit widths, alignment, non-overlap, and niche soundness with zero wasted tag bytes.
+1. **Explicit bit/byte tag placement and niches:** Put the discriminant at any bit or byte offset (`tag at bit 0..2`, `tag at byte 3`), bind explicit discriminant values (`when tag = 0`), or declare niche encodings (reusing bit patterns a type can never legitimately hold, such as the low zero bits of an aligned pointer, to store the tag for free). The compiler verifies bit widths, alignment, non-overlap, and niche soundness with zero wasted tag bytes.
 2. **Shared prefix headers:** Anonymous headers (`struct PacketHeader;`) declared on the `tunion` are readable directly (`frame.version`, `frame.flags`) without matching every variant, while remaining properly scoped and offset-verified (never V6's global flat member namespace).
 3. **Tag-checked normal access:** Reading variant-specific fields requires `match`, making accidental wrong-face reads impossible.
 4. **Explicit zero-copy cross-face reinterpretation:** When you deliberately want to inspect the raw bits of a float, packet, or `tunion` without copying, you cross through an explicit linear `as` view (`val as u32 le view` or `val as bit32`).
@@ -116,7 +116,8 @@ let raw [4]u8 := read_wire_bytes();
 {
     let port u16 be view := raw[0..1] as u16 be;
     // `raw` is suspended under its prior view for this block.
-    // The compiler knows `port` has exclusive provenance over those bytes.
+    // The compiler knows `port` has exclusive provenance
+    // (record of which variable owns access to those bytes) over those bytes.
     use_port(port);
 }
 // When `port` leaves scope, `raw` resumes cleanly.
