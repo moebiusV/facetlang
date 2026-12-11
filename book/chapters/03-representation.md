@@ -65,6 +65,12 @@ uint16_t n = ntohs(hdr->length);
 ```c4
 // C4: byte order is enforced by the type; forgetting to swap is impossible
 let n u16 := hdr.length;   // host-order load; byte-swap emitted automatically on LE hosts
+hdr.length := n + 1;       // host-order store; byte-swap emitted on store boundary
+
+// Desugars to (on a little-endian host such as x86-64 or aarch64):
+let n u16 := bswap16(load_raw_u16(@hdr.length));
+store_raw_u16(@hdr.length, bswap16(n + 1));
+// On a big-endian host, bswap16 compiles away to a direct load/store.
 ```
 
 You cannot forget `ntohs()` because the byte order lives in the type.
@@ -87,8 +93,19 @@ Optimizers keep every fast-loop proof they actually need, while ordinary integer
 C4 bans angle brackets `<>` outside comparisons. Instead of `be<nowrap<u16>>`, adjectives sit beside the base noun in natural English order (order-free to the parser; conventionally *noun, layout, semantics, storage*):
 
 ```c4
+// Sugar (shorthand base + juxtaposed adjectives):
 type Port  is u16 be nowrap where self in 1..65535;
 type Frame is u32 le wrap align(4);
+
+// Desugars to (canonical five-axis descriptor / curly aspect block):
+type Port is bit16 unsigned {
+    order       = big,
+    align       = 2,
+    on_overflow = nowrap,
+    range       = 1..65535,
+    storage     = stack,
+    sync        = local
+};
 ```
 
 When a type stacks many parameterized attributes and predicates, **curly aspect blocks** provide a clean verbose escape hatch that desugars to the exact same internal descriptor:

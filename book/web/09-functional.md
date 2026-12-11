@@ -45,11 +45,20 @@ Every combinator in C4 keeps one conventional name and one crisp meaning:
 **Guaranteed Pipeline Fusion:** Like Scheme's tail-call promise, pure combinator pipelines (`map(filter(xs, p), f)`) are **guaranteed to fuse into a single pass with zero intermediate storage**, or emit a compile-time diagnostic. `c4 explain` reports either *"fused into one pass over xs"* or the exact rule that prevented fusion:
 
 ```c4
-// Fused into a single register loop: zero intermediate arrays, zero heap allocation!
+// Sugar: fused pure combinator pipeline (zero intermediate arrays, zero heap allocation!)
 let total i64 := xs
     |> reject(fn(x) => x < 0)
     |> map(fn(x) => x * x)
     |> reduce(+);
+
+// Desugars to (guaranteed single-pass register loop):
+var total i64 := 0;
+for (var _i usize := 0; _i < xs.len; _i += 1) {
+    let _x i64 := xs[_i];
+    if (not (_x < 0)) {
+        total += _x * _x;
+    }
+}
 
 // Exact integers parallelize cleanly with associative `reduce`;
 // IEEE floats stay strict left-to-right unless explicitly opted into reassociation:
@@ -63,6 +72,7 @@ let col_means []f64 := sum(matrix_m, axis: rows) / n;    // named-axis reduction
 Many real systems loops compute three or four aggregates in one pass (min, max, sum, count) where nested `fold` tuples become unreadable. C4 adopts an Awk/Racket-inspired **`for ... fold`** accumulation loop:
 
 ```c4
+// Sugar (multi-accumulator fold loop):
 lo, hi, total, n := for x in xs
     fold lo := +inf, hi := -inf, total := 0, n := 0
 {
@@ -71,6 +81,19 @@ lo, hi, total, n := for x in xs
     total := total + x;
     n     := n + 1;
 };
+
+// Desugars to (compiler verifies enclosing bindings stay read-only inside body):
+var lo f64 := +inf;
+var hi f64 := -inf;
+var total f64 := 0;
+var n usize := 0;
+for (var _i usize := 0; _i < xs.len; _i += 1) {
+    let x f64 := xs[_i];
+    lo    := min(lo, x);
+    hi    := max(hi, x);
+    total := total + x;
+    n     := n + 1;
+}
 ```
 
 The compiler enforces one sharp safety rule: the body may assign **only** to the declared `fold` variables; all enclosing scope bindings remain read-only inside the loop.
@@ -78,7 +101,15 @@ The compiler enforces one sharp safety rule: the body may assign **only** to the
 The same syntax extends uniformly to list comprehensions (`for ... yield`) where reading order matches execution order:
 
 ```c4
+// Sugar (comprehension into bounded buffer):
 squares := for x in xs if x > 0 yield x * x;
+
+// Desugars to:
+var squares [..N]i64 := {};
+for (var _i usize := 0; _i < xs.len; _i += 1) {
+    let x i64 := xs[_i];
+    if (x > 0) { squares.push(x * x); }
+}
 ```
 
 Three final discipline rules keep costs visible:
@@ -87,9 +118,27 @@ Three final discipline rules keep costs visible:
 - **Tail calls:** Eliminated on a best-effort basis by default (`c4 explain` reports eliminated or why-not), with an opt-in call-site `tail` marker that guarantees tail-call elimination or fails compilation:
 
 ```c4
-// Bounded zero-heap lazy generator: materialized explicitly into a caller stack buffer
+// Sugar (stackless `yield` generator):
+lazy define fibs() yield u64 {
+    var a u64 := 0;
+    var b u64 := 1;
+    loop {
+        yield a;
+        let next u64 := a + b;
+        a := b;
+        b := next;
+    }
+}
+
+// Desugars to (`lazy unfold` over a compiler-generated state struct; zero hidden heap):
+struct __fibs_state { a u64; b u64; }
+let fibs := lazy unfold(
+    (__fibs_state){ .a: 0, .b: 1 },
+    fn(st __fibs_state) => Some((st.a, (__fibs_state){ .a: st.b, .b: st.a + st.b }))
+);
+
+// Materialized explicitly into a caller stack buffer:
 var out [..32]u64 := {};
-let fibs := lazy unfold((0u64, 1u64), fn(a, b) => Some((a, (b, a + b))));
 collect(take(fibs, 32), @out);
 
 // Guaranteed tail-call state machine (compile error if TCO cannot apply)

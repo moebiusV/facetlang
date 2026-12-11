@@ -24,7 +24,7 @@ Where the Facet specification is silent, standard C semantics win; where the Fac
 
 ## The Design of C4 (Book)
 
-Read online chapter by chapter ([**Web Contents**](book/web/)) or download the 69-page typeset [**PDF (`the-design-of-c4.pdf`)**](book/the-design-of-c4.pdf) / single-file [**HTML**](book/the-design-of-c4.html):
+Read online chapter by chapter ([**Web Contents**](book/web/)) or download the 81-page typeset [**PDF (`the-design-of-c4.pdf`)**](book/the-design-of-c4.pdf) / single-file [**HTML**](book/the-design-of-c4.html):
 
 - [Introduction: Where Did the Fun and Power Go?](book/web/00-intro.html)
 - [Chapter 1: The Twelve Warts of C](book/web/01-twelve-warts.html)
@@ -44,7 +44,7 @@ Read online chapter by chapter ([**Web Contents**](book/web/)) or download the 6
 
 ## Repository Layout
 
-- [`book/`](book/): ***The Design of C4*** (`buildabook` volume, 69 pages): source chapters, Typst templates, linked GitHub Pages chapters ([`book/web/`](book/web/)), [PDF](book/the-design-of-c4.pdf), and [HTML](book/the-design-of-c4.html).
+- [`book/`](book/): ***The Design of C4*** (`buildabook` volume, 81 pages): source chapters, Typst templates, linked GitHub Pages chapters ([`book/web/`](book/web/)), [PDF](book/the-design-of-c4.pdf), and [HTML](book/the-design-of-c4.html).
 - [`ROADMAP.md`](ROADMAP.md): phased plan from spec & HBNF grammar through HBNF Tier-2 lowering and the LLVM backend.
 - [`spec/`](spec/): canonical language specification and provenance:
   - [`spec/facet-v4.md`](spec/facet-v4.md): **canonical unified specification (Revision 4.0)**: single authoritative spec integrating all settled rulings, the precedence ladder, disciplined early-C `tunion` overlays, restored §13 Linkage, guaranteed DCE, C-like modules, number tower / COBOL `PIC` / units / algebras, combinators, reentrancy/SMP, `facetver`, and open design choices.

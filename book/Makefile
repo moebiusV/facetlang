@@ -16,6 +16,7 @@ web:
 
 readme:
 	$(BUILDABOOK) readme --literal-code
+	python3 -c 'p="README.md"; s=open(p).read().replace(" \u2014 ", ": "); open(p,"w").write(s)'
 
 check:
 	$(BUILDABOOK) check --literal-code

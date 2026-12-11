@@ -102,6 +102,16 @@ operative unless(cond bool, body operand<stmt>) {
     if (not cond) { eval(body); }
 }
 
+// Sugar (call sites):
+unless (cache.ready) { rebuild_cache(@cache); }
+assert_eq(hdr.version = 4);
+
+// Desugars to (partially evaluated at compile time; zero `eval` linked):
+if (not cache.ready) { rebuild_cache(@cache); }
+if (not (hdr.version = 4)) {
+    panic("assertion failed: ", "hdr.version = 4", " at ", "net.c4:42");
+}
+
 // Dynamic operative: links `eval` only in binaries that actually invoke it
 let thunk := capture(env_record { limit, scale }, body_term);
 let res   := eval(thunk.term, thunk.env);

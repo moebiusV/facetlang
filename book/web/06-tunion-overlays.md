@@ -73,9 +73,24 @@ let bits u32 := val as u32;
 
 // C4: layout-explicit tunion checks the tag at compile time with zero extra tag bytes
 match frame {
-    Ack(seq)          => handle_ack(frame.version, seq),
+    Ack(seq)           => handle_ack(frame.version, seq),
     Data { seq, body } => handle_data(frame.version, seq, body),
-    Nak(seq)          => retry_from(seq)
+    Nak(seq)           => retry_from(seq)
+}
+
+// Desugars to (Plan 9 anonymous header promotion + bit-tag mask + checked overlay):
+//   frame.version   -> frame.__anon_PacketHeader.version   (offset 0)
+//   tag at bit 0..2 -> (frame.flags >> 0) & 0x07
+{
+    let _tag u8 := (frame.flags >> 0) & 0x07;
+    switch (_tag) {
+        case 0: handle_ack(frame.__anon_PacketHeader.version,
+                           bswap16(frame.__payload.ack));
+        case 1: handle_data(frame.__anon_PacketHeader.version,
+                            bswap16(frame.__payload.data.seq),
+                            frame.__payload.data.body);
+        case 3: retry_from(bswap16(frame.__payload.nak));
+    }
 }
 
 // Pointer-tag niche: low 2 alignment bits store the tag inside a 64-bit aligned pointer!
@@ -87,6 +102,7 @@ pub tunion TaggedPtr layout {
     Cons  when tag = 2 (*Cell align(4));
     Sym   when tag = 3 (*Symbol align(4));
 }
+// Desugars tag test to `(ptr_bits & 0x3)` and pointer recovery to `(ptr_bits & ~0x3) as *Cell`.
 ```
 
 ## §6.4
@@ -154,6 +170,22 @@ match tok {
     Packet { version: 4, .. }  => handle_v4(tok),
     Ok(Some(val))              => return val,
     Err(code)                  => return fail(code)
+}
+
+// Sugar (`if match` and `while match`):
+if match Ok(fd) := open(path) { read_all(fd); }
+while match Some(t) := next_token(@lex) { emit(t); }
+
+// Desugars to (ordinary exhaustive `match` + `loop`):
+match open(path) {
+    Ok(fd) => { read_all(fd); },
+    _      => { }
+}
+loop {
+    match next_token(@lex) {
+        Some(t) => { emit(t); },
+        _       => { break; }
+    }
 }
 ```
 

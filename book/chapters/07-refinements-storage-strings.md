@@ -33,6 +33,20 @@ pub define apply_discount(raw u8, price u64) u64 {
         RangeError(_) => return price
     }
 }
+
+// Sugar -> Desugaring for refinement boundary policies:
+//   let clamped Pct := raw;             (where Pct has `else clamp`)
+let clamped Pct := {
+    let _v u8 := raw;
+    if (_v > 100) then (100 as unchecked Pct) else (_v as unchecked Pct)
+};
+
+//   let res := try raw as Pct;          (fallible coercion -> tagged sum)
+let res Pct | RangeError := {
+    let _v u8 := raw;
+    if (0 <= _v <= 100) then Pct(_v as unchecked Pct)
+    else RangeError((RangeError){ .value: _v, .min: 0, .max: 100 })
+};
 ```
 
 ## {{s:id07002}}
@@ -85,7 +99,13 @@ Dynamic storage always names its allocator right in the type: `in heap`, `in sta
 When embedded systems or wire protocols require tight packing of container metadata, **Dargent-style physical layout overrides** let the programmer dictate the exact byte and bit layout of a container:
 
 ```c4
+// Sugar (Dargent layout override on bounded inline buffer):
 type TinyBuf is [..16]u8 layout { len at 0: u4; data at 4 };
+
+// Default `[..16]u8` desugars to a pinned inline struct:
+//   struct __bounded_u8_16 { len u8 where self in 0..16; data [16]u8; }
+// With the Dargent override, `buf.len` desugars to `(buf.__raw[0] & 0x0F)`
+// and `buf[i]` starts at bit offset 4, keeping the exact same container API.
 ```
 
 The default layout for `[..16]u8` is `{ len: u8, data: [16]u8 }`; the override packs `len` into a 4-bit nibble while keeping the exact same container interface.

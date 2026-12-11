@@ -32,6 +32,18 @@ Humans read `0..255` as covering every value of a `u8`. C4 therefore makes **`..
 type BytePct is u8 where self in 0..100;
 if (c in 'a'..'z' or c in 'A'..'Z') { ... }
 for i in 0...buf.len { ... }
+
+// Sugar -> Desugaring for `in` range membership (subject evaluated ONCE):
+//   next_byte() in 'a'..'z'   (inclusive ..)
+{
+    let _c u8 := next_byte();
+    ('a' <= _c) and (_c <= 'z');
+}
+//   idx in 0...buf.len        (half-open ...)
+{
+    let _i usize := idx;
+    (0 <= _i) and (_i < buf.len);
+}
 ```
 
 ## {{s:id05003}}
@@ -49,10 +61,23 @@ Built-in compiler intrinsics moved off `@` into the `intrinsic.` namespace (`int
 Every braced block `{ ... }` is an expression with **Lisp `progn` semantics**: it evaluates each statement in sequence and yields the value of its final expression, whether or not a trailing semicolon is present:
 
 ```c4
+// Sugar (progn block and expression-valued if ... then ... else):
 let computed u32 := {
     let tmp u32 := acc * 2;
     tmp + 1;
 };
+let grade u8 := if score >= 90 then 'A' else 'B';
+
+// Desugars to (PCC / GNU C statement-expression lowering):
+uint32_t computed = ({
+    uint32_t tmp = acc * 2;
+    tmp + 1;
+});
+uint8_t grade = ({
+    uint8_t _res;
+    if (score >= 90) { _res = 'A'; } else { _res = 'B'; }
+    _res;
+});
 ```
 
 C4 explicitly rejects Rust's trailing-semicolon trap, where adding `;` silently discards the block's result. GNU statement expressions `({ a; b; c })` cease to be a special extension because they fall straight out of parenthesizing an ordinary block expression.
@@ -66,9 +91,15 @@ Two C warts vanish as a direct consequence:
 Historic Research Unix V4, V5, and V6 C wrote initializers without `=` (`int rflg 1;`). At bare `let`/`var`/`const` declarations (and function parameter defaults), C4 permits K&R juxtaposed initializers alongside `:=`:
 
 ```c4
+// Sugar (pre-V5 K&R juxtaposed initializers):
 let x u32 5;
 var count 0;
 define connect(port u16 be 80, retries u8 3) { ... }
+
+// Desugars to (canonical := bindings and defaults):
+let x u32 := 5;
+var count := 0;
+define connect(port u16 be := 80, retries u8 := 3) { ... }
 ```
 
 Pattern-matching bindings (`if match Ok(fd) := open(path)`) always require `:=`.
@@ -108,13 +139,20 @@ int (*arr)[10] = (*handler)(42);
 let handler define(i32) *[10]i32 := get_handler();
 let arr *[10]i32 := handler(42);
 
-// newLISP-faithful call-site reference visibility (@ points at, auto-deref reads through)
+// Sugar: newLISP-faithful call-site reference visibility (@ points at, auto-deref reads through)
 define swap(a, b @T) where T is pod {
     let t T := a;
     a := b;
     b := t;
 }
 swap(@x, @y);   // call site visibly shows x and y are passed by reference
+
+// Desugars to (explicit prefix ! dereference of each pointee):
+define swap(a, b @T) where T is pod {
+    let t T := !a;
+    !a := !b;
+    !b := t;
+}
 ```
 
 Because function types are written as types rather than mirrors of calls, the spiral rule never forms. Indirect calls gain type-precise forward-edge CFI automatically, and forging a function pointer from an integer requires an explicit, auditable view event.

@@ -68,6 +68,16 @@ meters bad = dist + elapsed;   // compiles silently -> Mars Climate Orbiter bug!
 let v f64 m/s := dist / elapsed;       // OK: m / s
 let d f64 m   := v * dt;               // OK: (m/s) * s cancels to m
 let err       := dist + elapsed;       // COMPILE ERROR: cannot add m and s!
+
+// Sugar -> Desugaring (static `promote`, fixed-point decimal, and erased units):
+//   let a u16 promote := 50000; let b u16 promote := 50000; let sum := a + b;
+let sum u32 := (a as u32) + (b as u32);   // widened statically at compile time
+
+//   let total Money := price + tax;      // decimal(18, 2) scaled by 10^-2
+let total_raw i64 := price_raw + tax_raw; // single integer ADD; scale is compile-time
+
+//   let d f64 m := v * dt;               // dimensions erased completely before codegen
+let d_raw f64 := v_raw * dt_raw;          // single hardware FMUL, zero unit wrapper!
 ```
 
 ## §8.4
